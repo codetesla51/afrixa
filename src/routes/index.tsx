@@ -289,7 +289,7 @@ function LandingPage() {
             className="pointer-events-none absolute inset-0 opacity-[0.5] [background-image:linear-gradient(to_right,var(--color-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-border)_1px,transparent_1px)] [background-size:64px_64px]"
           />
 
-          <div className="relative flex flex-col justify-between gap-10 px-5 pb-10 pt-12 md:px-10 md:pb-14 md:pt-16">
+          <div className="relative flex min-w-0 flex-col justify-between gap-10 px-5 pb-10 pt-12 md:px-10 md:pb-14 md:pt-16">
             <div>
               <p className="hero-rise flex items-center gap-3 text-xs font-medium text-secondary md:text-sm">
                 <span aria-hidden className="h-px w-8 bg-gold" />
@@ -357,7 +357,7 @@ function LandingPage() {
             </div>
           </div>
 
-          <div className="relative flex flex-col justify-between border-t border-border bg-primary px-5 py-8 text-primary-foreground md:px-10 lg:m-4 lg:ml-0 lg:rounded-xl lg:border-0">
+          <div className="relative flex min-w-0 flex-col justify-between border-t border-border bg-primary px-5 py-8 text-primary-foreground md:px-10 lg:m-4 lg:ml-0 lg:rounded-xl lg:border-0">
             <div className="flex items-center justify-between gap-4 border-b border-primary-foreground/20 pb-3">
               <h2 className="text-sm font-semibold">The board</h2>
               <span className="tnum flex items-center gap-2 text-[11px] text-primary-foreground/60">
