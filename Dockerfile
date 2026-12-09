@@ -3,6 +3,7 @@ WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install
 COPY . .
+ENV NITRO_PRESET=node-server
 RUN bun run build
 
 FROM node:22-slim
