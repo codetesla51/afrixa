@@ -117,38 +117,12 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-function OverflowProbe() {
-  useEffect(() => {
-    if (
-      !new URLSearchParams(window.location.search).has("debugOverflow") &&
-      !window.location.hash.includes("debugOverflow")
-    )
-      return;
-    const width = document.documentElement.clientWidth;
-    const offenders = Array.from(document.querySelectorAll<HTMLElement>("*"))
-      .map((el) => ({ el, rect: el.getBoundingClientRect() }))
-      .filter(({ rect }) => rect.right > width + 1 || rect.width > width + 1)
-      .slice(0, 40)
-      .map(({ el, rect }) => {
-        const cls = typeof el.className === "string" ? el.className : "";
-        return `${el.tagName.toLowerCase()} .${cls.slice(0, 90)} | w=${Math.round(rect.width)} right=${Math.round(rect.right)} | ${(el.textContent ?? "").trim().slice(0, 45)}`;
-      });
-    const pre = document.createElement("pre");
-    pre.style.cssText =
-      "position:fixed;inset:0;z-index:2147483647;background:#fff;color:#000;font:10px/1.4 monospace;padding:8px;overflow:auto;white-space:pre-wrap";
-    pre.textContent = `viewport=${width} scrollWidth=${document.documentElement.scrollWidth}\n${offenders.join("\n")}`;
-    document.body.appendChild(pre);
-  }, []);
-  return null;
-}
-
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <OverflowProbe />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
         <Toaster />

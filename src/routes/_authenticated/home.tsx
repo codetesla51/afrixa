@@ -216,8 +216,8 @@ function HomePage() {
           ))}
         </nav>
 
-        <div className="grid md:grid-cols-[minmax(0,1fr)_320px] md:divide-x md:divide-border">
-          <div>
+        <div className="grid min-w-0 md:grid-cols-[minmax(0,1fr)_320px] md:divide-x md:divide-border">
+          <div className="min-w-0">
             {!isClient ? (
               <section className="border-b border-border">
                 <div className="flex items-baseline justify-between gap-3 px-4 py-4 md:px-6">
@@ -320,10 +320,10 @@ function HomePage() {
 
             <div className="px-4 py-4 md:px-6">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="text-base font-semibold">Let clients see you work</h2>
+                <h2 className="text-base font-semibold">Let clients see your work</h2>
                 <span className="text-xs text-muted-foreground">Pinned rates</span>
               </div>
-              <div className="no-scrollbar mt-3 flex gap-3 overflow-x-auto pb-1">
+              <div className="no-scrollbar mt-3 flex w-full min-w-0 max-w-full gap-3 overflow-x-auto pb-1">
                 {featured.length ? (
                   featured.map((item) => (
                     <div key={item.id} className="w-[280px] shrink-0">
