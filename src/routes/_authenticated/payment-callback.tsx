@@ -54,7 +54,7 @@ function PaymentCallbackPage() {
     <AppShell>
       <ScreenHeader title="Payment" subtitle="Gateway confirmation" />
       <main className="px-4">
-        <section className="rounded-2xl border border-border bg-card p-6 text-center shadow-card">
+        <section className="rounded-md border border-border bg-card p-6 text-center">
           {!reference ? (
             <>
               <WarningCircle size={40} className="mx-auto text-destructive" />

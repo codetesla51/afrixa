@@ -5,7 +5,6 @@ import { MagnifyingGlass, SealCheck, UsersThree } from "@phosphor-icons/react";
 import { toast } from "sonner";
 
 import { AppShell, ScreenHeader } from "@/components/afrixa/AppShell";
-import { NotificationBell } from "@/components/afrixa/NotificationBell";
 import { PostCard } from "@/components/afrixa/PostCard";
 import { PostComposer } from "@/components/afrixa/PostComposer";
 import { AddPhotoPrompt } from "@/components/afrixa/AddPhotoPrompt";
@@ -97,32 +96,29 @@ function NetworkFeedPage() {
     <AppShell>
       <ScreenHeader
         title="Network"
-        subtitle={`${connected.length} connections · ${incoming.length} requests`}
+        subtitle={`${connected.length} connections / ${incoming.length} requests`}
         action={
-          <div className="flex items-center gap-1">
-            <Link
-              to="/network"
-              aria-label="Your connections"
-              className="flex size-9 items-center justify-center rounded-full border border-border bg-card"
-            >
-              <UsersThree size={18} />
-            </Link>
-            <NotificationBell />
-          </div>
+          <Link
+            to="/network"
+            aria-label="Your connections"
+            className="grid size-9 shrink-0 place-items-center rounded-md border border-border bg-card transition-colors hover:bg-muted"
+          >
+            <UsersThree size={17} />
+          </Link>
         }
       />
 
       <div className="mx-auto grid w-full max-w-[1060px] gap-6 px-4 pb-8 md:px-8 md:py-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
         <div className="min-w-0">
-          <div className="mb-3 flex gap-1 rounded-full border border-border bg-card p-1">
+          <div className="mb-3 flex gap-1 border-b border-border">
           {TABS.map((item) => (
             <button
               key={item.key}
               type="button"
               onClick={() => setTab(item.key)}
               className={cn(
-                "flex-1 rounded-full py-2 text-xs font-semibold transition-colors",
-                tab === item.key ? "bg-primary text-primary-foreground" : "text-muted-foreground",
+                "flex-1 border-b-2 border-transparent py-2.5 text-xs font-semibold transition-colors",
+                tab === item.key ? "border-gold text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {item.label}
@@ -139,7 +135,7 @@ function NetworkFeedPage() {
             {isLoading ? (
               <p className="py-10 text-center text-sm text-muted-foreground">Loading the feed…</p>
             ) : posts.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border p-8 text-center">
+              <div className="rounded-lg border border-dashed border-border px-6 py-12 text-center">
                 <p className="text-sm font-semibold">No posts yet</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Share your first update - it appears here for everyone on Afrixa.
@@ -162,13 +158,13 @@ function NetworkFeedPage() {
                 value={term}
                 onChange={(event) => setTerm(event.target.value)}
                 placeholder="Search people by name, role or skill"
-                className="h-12 rounded-xl pl-10"
+                className="h-11 bg-card pl-10"
               />
             </div>
             {peopleLoading ? (
               <p className="py-10 text-center text-sm text-muted-foreground">Finding people…</p>
             ) : people.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+              <p className="rounded-md border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
                 No one matches that search yet.
               </p>
             ) : (
@@ -182,20 +178,20 @@ function NetworkFeedPage() {
             <section className="space-y-2">
               <h2 className="text-sm font-semibold">Requests received ({incoming.length})</h2>
               {incoming.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
+                <p className="rounded-md border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
                   No pending requests right now.
                 </p>
               ) : (
                 incoming.map((row) => (
                   <div
                     key={row.id}
-                    className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3"
+                    className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-3 transition-colors hover:bg-muted/30"
                   >
                     <Link
                       to="/talent/$id"
                       params={{ id: row.requester_id }}
                       aria-label={`View ${row.person?.full_name ?? "member"}'s profile`}
-                      className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-sm font-semibold text-muted-foreground"
+                      className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-sm font-semibold text-muted-foreground ring-1 ring-border"
                     >
                       {row.person?.avatar_url ? (
                         <img
@@ -249,14 +245,14 @@ function NetworkFeedPage() {
             <section className="space-y-2">
               <h2 className="text-sm font-semibold">Sent requests ({outgoing.length})</h2>
               {outgoing.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
+                <p className="rounded-md border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
                   You have not sent any requests yet.
                 </p>
               ) : (
                 outgoing.map((row) => (
                   <div
                     key={row.id}
-                    className="flex items-center justify-between rounded-2xl border border-border bg-card p-3 text-sm"
+                    className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-3 text-sm"
                   >
                     <Link
                       to="/talent/$id"
@@ -276,34 +272,34 @@ function NetworkFeedPage() {
         </div>
 
         <aside className="hidden space-y-4 lg:block">
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-card">
+          <section className="rounded-lg border border-border bg-card p-5">
             <h2 className="text-sm font-semibold">Your network</h2>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <div className="rounded-xl bg-muted p-3">
-                <p className="text-lg font-bold text-primary">{connected.length}</p>
+              <div className="rounded-md border border-border bg-muted/30 p-3">
+                <p className="tnum text-lg font-semibold">{connected.length}</p>
                 <p className="text-[11px] text-muted-foreground">Connections</p>
               </div>
-              <div className="rounded-xl bg-muted p-3">
-                <p className="text-lg font-bold text-secondary">{incoming.length}</p>
+              <div className="rounded-md border border-border bg-muted/30 p-3">
+                <p className="tnum text-lg font-semibold">{incoming.length}</p>
                 <p className="text-[11px] text-muted-foreground">Requests</p>
               </div>
             </div>
             <Link
               to="/network"
-              className="mt-3 flex h-10 items-center justify-center rounded-lg border border-border text-sm font-semibold hover:bg-muted"
+              className="mt-3 flex h-10 items-center justify-center rounded-md border border-border text-sm font-semibold hover:bg-muted"
             >
               Manage connections
             </Link>
             <Link
               to="/talent"
-              className="mt-2 flex h-10 items-center justify-center rounded-lg border border-border text-sm font-semibold hover:bg-muted"
+              className="mt-2 flex h-10 items-center justify-center rounded-md border border-border text-sm font-semibold hover:bg-muted"
             >
               Find talent
             </Link>
           </section>
 
           {connected.length > 0 ? (
-            <section className="rounded-2xl border border-border bg-card p-5 shadow-card">
+            <section className="rounded-lg border border-border bg-card p-5">
               <h2 className="text-sm font-semibold">People you know</h2>
               <ul className="mt-3 space-y-3">
                 {connected.slice(0, 6).map((row) => (
@@ -313,7 +309,7 @@ function NetworkFeedPage() {
                       params={{ id: row.person?.id ?? row.requester_id }}
                       className="flex items-center gap-3"
                     >
-                      <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-xs font-semibold text-muted-foreground">
+                      <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden bg-muted text-xs font-semibold text-muted-foreground">
                         {row.person?.avatar_url ? (
                           <img src={row.person.avatar_url} alt="" className="size-full object-cover" />
                         ) : (

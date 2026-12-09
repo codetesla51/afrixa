@@ -199,233 +199,294 @@ function PaymentSetupPage() {
 
   return (
     <AppShell>
-      <ScreenHeader title="Payment setup" subtitle="Bank details and checkout method" back />
-      <main className="mx-auto w-full max-w-2xl space-y-4 px-4 py-4 pb-8 md:px-8 md:py-6">
-        <section className="rounded-2xl border border-border bg-card p-4 shadow-card">
-          <div className="flex items-start gap-3">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <ShieldCheck size={18} />
-            </span>
-            <div>
-              <h2 className="text-base font-semibold">
-                {ready ? "You're ready to fund escrow" : "Finish setup before funding escrow"}
-              </h2>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Funds are held in escrow and only released to talent when you approve the delivery.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="rounded-2xl border border-border bg-card p-4 shadow-card">
-          <h2 className="text-base font-semibold">Checkout method</h2>
-          <p className="mt-1 text-xs text-muted-foreground">Used when you fund a gig with a card or transfer.</p>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            {GATEWAYS.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                onClick={() => {
-                  setGateway(option.id);
-                  saveGateway.mutate(option.id);
-                }}
-                disabled={busy}
-                className={`rounded-xl border p-3 text-left transition-colors ${
-                  gateway === option.id ? "border-primary bg-primary/5" : "border-border bg-card"
-                }`}
-              >
-                <span className="flex items-center gap-1.5 text-sm font-semibold">
-                  {option.label}
-                  {gateway === option.id ? <CheckCircle size={14} className="text-primary" /> : null}
+      <ScreenHeader title="Payment setup" subtitle="Payout details and checkout method" back />
+      <main className="mx-auto w-full max-w-3xl px-4 py-5 md:px-8 md:py-8">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
+          <div className="space-y-6">
+            <section className="rounded-lg border border-border bg-card px-5 py-4">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-foreground">
+                  <ShieldCheck size={18} />
                 </span>
-                <span className="mt-0.5 block text-[11px] text-muted-foreground">{option.hint}</span>
-              </button>
-            ))}
-          </div>
-        </section>
+                <div className="min-w-0">
+                  <h2 className="text-sm font-semibold text-foreground">
+                    {ready ? "Ready to fund escrow" : "Finish setup before funding escrow"}
+                  </h2>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                    Funds are held in escrow and only released to talent when you approve the delivery.
+                  </p>
+                </div>
+                <span className={`ml-auto shrink-0 rounded-md px-2 py-1 text-xs font-medium ${ready ? "bg-secondary/10 text-secondary" : "bg-muted text-muted-foreground"}`}>
+                  {ready ? "Ready" : "Incomplete"}
+                </span>
+              </div>
+            </section>
 
-        <section className="rounded-2xl border border-border bg-card p-4 shadow-card">
-          <h2 className="text-base font-semibold">Add bank or mobile money details</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Used for refunds and, for talent, for payouts of released escrow.
-          </p>
+            <section className="rounded-lg border border-border bg-card">
+              <div className="border-b border-border px-5 py-4">
+                <h2 className="text-base font-semibold tracking-tight text-foreground">Checkout method</h2>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  Used when you fund a gig with a card or transfer.
+                </p>
+              </div>
+              <div className="grid gap-3 p-5 sm:grid-cols-2">
+                {GATEWAYS.map((option) => {
+                  const active = gateway === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => {
+                        setGateway(option.id);
+                        saveGateway.mutate(option.id);
+                      }}
+                      disabled={busy}
+                      className={`rounded-lg border p-4 text-left transition-colors ${
+                        active
+                          ? "border-secondary/40 bg-secondary/5"
+                          : "border-border bg-background hover:bg-muted/30"
+                      }`}
+                    >
+                      <span className="flex items-center justify-between gap-3">
+                        <span className="text-sm font-semibold text-foreground">{option.label}</span>
+                        {active ? <CheckCircle size={16} weight="fill" className="text-secondary" /> : <span className="size-4 rounded-full border border-border" />}
+                      </span>
+                      <span className="mt-1 block text-sm text-muted-foreground">{option.hint}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
 
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <Button
-              type="button"
-              variant={kind === "bank_transfer" ? "default" : "outline"}
-              className="h-11"
-              onClick={() => setKind("bank_transfer")}
-            >
-              <Bank size={16} /> Bank
-            </Button>
-            <Button
-              type="button"
-              variant={kind === "mobile_money" ? "default" : "outline"}
-              className="h-11"
-              onClick={() => setKind("mobile_money")}
-            >
-              <DeviceMobile size={16} /> Mobile money
-            </Button>
-          </div>
+            <section className="rounded-lg border border-border bg-card">
+              <div className="border-b border-border px-5 py-4">
+                <h2 className="text-base font-semibold tracking-tight text-foreground">Payout details</h2>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  Used for refunds and, for talent, for payouts of released escrow.
+                </p>
+              </div>
 
-          <form
-            className="mt-4 space-y-3"
-            onSubmit={(event) => {
-              event.preventDefault();
-              addMethod.mutate();
-            }}
-          >
-            <div className="space-y-1.5">
-              <Label htmlFor="country">Country</Label>
-              <select
-                id="country"
-                value={form.country}
-                onChange={(event) => setForm((prev) => ({ ...prev, country: event.target.value }))}
-                className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm"
+              <div className="border-b border-border px-5 py-4">
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setKind("bank_transfer")}
+                    className={`inline-flex h-10 items-center justify-center gap-2 rounded-md border text-sm font-medium transition-colors ${
+                      kind === "bank_transfer" ? "border-primary/30 bg-primary text-primary-foreground" : "border-border bg-background text-foreground hover:bg-muted/30"
+                    }`}
+                  >
+                    <Bank size={16} /> Bank account
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setKind("mobile_money")}
+                    className={`inline-flex h-10 items-center justify-center gap-2 rounded-md border text-sm font-medium transition-colors ${
+                      kind === "mobile_money" ? "border-primary/30 bg-primary text-primary-foreground" : "border-border bg-background text-foreground hover:bg-muted/30"
+                    }`}
+                  >
+                    <DeviceMobile size={16} /> Mobile money
+                  </button>
+                </div>
+              </div>
+
+              <form
+                className="space-y-5 px-5 py-5"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  addMethod.mutate();
+                }}
               >
-                {COUNTRIES.map((country) => (
-                  <option key={country} value={country}>
-                    {country}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="account_name">Account name</Label>
-              <Input
-                id="account_name"
-                value={form.account_name}
-                maxLength={120}
-                placeholder="Name on the account"
-                onChange={(event) => setForm((prev) => ({ ...prev, account_name: event.target.value }))}
-              />
-            </div>
-
-            {kind === "bank_transfer" ? (
-              <>
                 <div className="space-y-1.5">
-                  <Label htmlFor="bank_name">Bank name</Label>
+                  <Label htmlFor="country" className="text-sm font-medium">Country</Label>
+                  <select
+                    id="country"
+                    className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20"
+                    value={form.country}
+                    onChange={(event) => setForm((prev) => ({ ...prev, country: event.target.value }))}
+                  >
+                    {COUNTRIES.map((country) => (
+                      <option key={country} value={country}>
+                        {country}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="account_name" className="text-sm font-medium">Account holder name</Label>
                   <Input
-                    id="bank_name"
-                    value={form.bank_name}
-                    maxLength={80}
-                    placeholder="e.g. GTBank"
-                    onChange={(event) => setForm((prev) => ({ ...prev, bank_name: event.target.value }))}
+                    id="account_name"
+                    value={form.account_name}
+                    maxLength={120}
+                    placeholder="As it appears on the account"
+                    className="h-11 rounded-md bg-background"
+                    onChange={(event) => setForm((prev) => ({ ...prev, account_name: event.target.value }))}
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="account_number">Account number</Label>
-                    <Input
-                      id="account_number"
-                      inputMode="numeric"
-                      value={form.account_number}
-                      maxLength={20}
-                      placeholder="0123456789"
-                      onChange={(event) => setForm((prev) => ({ ...prev, account_number: event.target.value }))}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="bank_code">Bank code</Label>
-                    <Input
-                      id="bank_code"
-                      value={form.bank_code}
-                      maxLength={12}
-                      placeholder="Optional"
-                      onChange={(event) => setForm((prev) => ({ ...prev, bank_code: event.target.value }))}
-                    />
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div className="space-y-1.5">
-                <Label htmlFor="phone_number">Mobile money number</Label>
-                <Input
-                  id="phone_number"
-                  inputMode="tel"
-                  value={form.phone_number}
-                  maxLength={16}
-                  placeholder="+2348012345678"
-                  onChange={(event) => setForm((prev) => ({ ...prev, phone_number: event.target.value }))}
-                />
-              </div>
-            )}
 
-            <Button type="submit" className="h-11 w-full" disabled={busy}>
-              {addMethod.isPending ? "Saving…" : "Save details"}
-            </Button>
-          </form>
-        </section>
-
-        <section>
-          <h2 className="text-base font-semibold">Saved details</h2>
-          <div className="mt-3 space-y-3">
-            {isLoading ? (
-              <p className="text-sm text-muted-foreground">Loading…</p>
-            ) : methods.length ? (
-              methods.map((item) => (
-                <article key={item.id} className="rounded-2xl border border-border bg-card p-4 shadow-card">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">
-                        {item.method === "mobile_money" ? "Mobile money" : (item.bank_name ?? "Bank account")}
-                      </p>
-                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                        {item.account_name} ·{" "}
-                        {item.method === "mobile_money"
-                          ? (item.phone_number ?? "")
-                          : maskAccount(item.account_number)}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">{item.country}</p>
+                {kind === "bank_transfer" ? (
+                  <>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="bank_name" className="text-sm font-medium">Bank name</Label>
+                      <Input
+                        id="bank_name"
+                        value={form.bank_name}
+                        maxLength={80}
+                        placeholder="e.g. Access Bank"
+                        className="h-11 rounded-md bg-background"
+                        onChange={(event) => setForm((prev) => ({ ...prev, bank_name: event.target.value }))}
+                      />
                     </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      {item.is_default ? (
-                        <span className="rounded-full bg-secondary/15 px-2 py-1 text-[11px] font-medium text-secondary">
-                          Default
-                        </span>
-                      ) : (
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="account_number" className="text-sm font-medium">Account number</Label>
+                        <Input
+                          id="account_number"
+                          inputMode="numeric"
+                          value={form.account_number}
+                          maxLength={20}
+                          placeholder="0123456789"
+                          className="h-11 rounded-md bg-background tnum"
+                          onChange={(event) => setForm((prev) => ({ ...prev, account_number: event.target.value }))}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="bank_code" className="text-sm font-medium">Bank code <span className="font-normal text-muted-foreground">(optional)</span></Label>
+                        <Input
+                          id="bank_code"
+                          value={form.bank_code}
+                          maxLength={12}
+                          placeholder="e.g. 044"
+                          className="h-11 rounded-md bg-background tnum"
+                          onChange={(event) => setForm((prev) => ({ ...prev, bank_code: event.target.value }))}
+                        />
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="phone_number" className="text-sm font-medium">Mobile money number</Label>
+                    <Input
+                      id="phone_number"
+                      inputMode="tel"
+                      value={form.phone_number}
+                      maxLength={16}
+                      placeholder="+2348012345678"
+                      className="h-11 rounded-md bg-background tnum"
+                      onChange={(event) => setForm((prev) => ({ ...prev, phone_number: event.target.value }))}
+                    />
+                  </div>
+                )}
+
+                <div className="border-t border-border pt-5">
+                  <Button type="submit" className="h-11 rounded-md px-5" disabled={busy}>
+                    {addMethod.isPending ? "Saving…" : "Save details"}
+                  </Button>
+                </div>
+              </form>
+            </section>
+
+            <section className="rounded-lg border border-border bg-card">
+              <div className="border-b border-border px-5 py-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-base font-semibold tracking-tight text-foreground">Saved methods</h2>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Manage the accounts you’ve added.</p>
+                  </div>
+                  <span className="tnum text-sm text-muted-foreground">{methods.length}</span>
+                </div>
+              </div>
+              <div className="divide-y divide-border">
+                {isLoading ? (
+                  <p className="px-5 py-5 text-sm text-muted-foreground">Loading…</p>
+                ) : methods.length ? (
+                  methods.map((item) => (
+                    <article key={item.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-semibold text-foreground">
+                            {item.method === "mobile_money" ? "Mobile money" : (item.bank_name ?? "Bank account")}
+                          </p>
+                          {item.is_default ? (
+                            <span className="rounded-md bg-secondary/10 px-2 py-0.5 text-[11px] font-medium text-secondary">
+                              Default
+                            </span>
+                          ) : null}
+                        </div>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          {item.account_name} <span className="text-border">/</span>{" "}
+                          <span className="tnum">
+                            {item.method === "mobile_money" ? (item.phone_number ?? "") : maskAccount(item.account_number)}
+                          </span>
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">{item.country ?? "-"}</p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        {!item.is_default ? (
+                          <Button
+                            variant="outline"
+                            className="h-9 rounded-md bg-background px-3 text-xs"
+                            disabled={busy}
+                            onClick={() => setDefault.mutate(item.id)}
+                          >
+                            Make default
+                          </Button>
+                        ) : null}
                         <Button
                           variant="outline"
-                          className="h-8 bg-card px-2 text-[11px]"
+                          size="icon"
+                          className="size-9 rounded-md bg-background"
+                          aria-label="Remove payment details"
                           disabled={busy}
-                          onClick={() => setDefault.mutate(item.id)}
+                          onClick={() => removeMethod.mutate(item.id)}
                         >
-                          Make default
+                          <Trash size={15} />
                         </Button>
-                      )}
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="size-8 bg-card"
-                        aria-label="Remove payment details"
-                        disabled={busy}
-                        onClick={() => removeMethod.mutate(item.id)}
-                      >
-                        <Trash size={14} />
-                      </Button>
-                    </div>
-                  </div>
-                </article>
-              ))
-            ) : (
-              <p className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-                No payment details yet. Add a bank account or mobile money number above.
-              </p>
-            )}
-          </div>
-        </section>
+                      </div>
+                    </article>
+                  ))
+                ) : (
+                  <p className="px-5 py-8 text-sm text-muted-foreground">
+                    No payment details yet. Add a bank account or mobile money number above.
+                  </p>
+                )}
+              </div>
+            </section>
 
-        <Button
-          className="h-12 w-full"
-          disabled={!ready}
-          onClick={() => {
-            void navigate({ to: "/proposals" });
-          }}
-        >
-          Continue to fund a gig
-        </Button>
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-muted-foreground">You can update these details later.</p>
+              <Button
+                className="h-11 rounded-md px-5"
+                disabled={!ready}
+                onClick={() => {
+                  void navigate({ to: "/proposals" });
+                }}
+              >
+                Continue to fund a gig
+              </Button>
+            </div>
+          </div>
+
+          <aside className="space-y-4">
+            <div className="rounded-lg border border-border bg-card p-5">
+              <h2 className="text-sm font-semibold text-foreground">How this works</h2>
+              <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
+                <li className="flex gap-3">
+                  <span className="tnum mt-0.5 text-xs text-foreground">01</span>
+                  <span className="leading-relaxed">Choose the checkout method you’ll use to fund escrow.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="tnum mt-0.5 text-xs text-foreground">02</span>
+                  <span className="leading-relaxed">Add a bank account or mobile money number for payouts and refunds.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="tnum mt-0.5 text-xs text-foreground">03</span>
+                  <span className="leading-relaxed">When a gig is ready, fund escrow. The money is released only after you approve delivery.</span>
+                </li>
+              </ul>
+            </div>
+          </aside>
+        </div>
       </main>
     </AppShell>
   );

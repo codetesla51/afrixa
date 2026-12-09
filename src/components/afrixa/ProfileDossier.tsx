@@ -20,7 +20,7 @@ function SectionShell({
 }) {
   if (empty) return null;
   return (
-    <section className="rounded-2xl border border-border bg-card p-4 shadow-card">
+    <section className="rounded-md border border-border bg-card p-4">
       <h2 className="flex items-center gap-2 text-base font-semibold">
         {icon} {title}
       </h2>
@@ -46,7 +46,7 @@ export function ProfileDossierView({ dossier }: { dossier: Dossier }) {
               <span className="font-medium">{skill.name}</span>
               <span className="text-xs capitalize text-muted-foreground">
                 {skill.level}
-                {skill.years ? ` · ${skill.years} yr` : ""}
+                {skill.years ? ` / ${skill.years} yr` : ""}
               </span>
             </div>
             <Progress value={skillPercent(skill.level)} className="mt-1.5 h-1.5" />
@@ -64,7 +64,7 @@ export function ProfileDossierView({ dossier }: { dossier: Dossier }) {
             <h3 className="text-sm font-semibold">{job.title}</h3>
             <p className="text-xs text-muted-foreground">
               {job.company}
-              {job.location ? ` · ${job.location}` : ""}
+              {job.location ? ` / ${job.location}` : ""}
             </p>
             <p className="mt-0.5 text-[11px] text-muted-foreground">
               {monthYear(job.start_date)} - {job.is_current ? "Present" : monthYear(job.end_date)}
@@ -83,7 +83,7 @@ export function ProfileDossierView({ dossier }: { dossier: Dossier }) {
           <article key={entry.id} className="border-l-2 border-border pl-3">
             <h3 className="text-sm font-semibold">{entry.school}</h3>
             <p className="text-xs text-muted-foreground">
-              {[entry.qualification, entry.field_of_study].filter(Boolean).join(" · ") ||
+              {[entry.qualification, entry.field_of_study].filter(Boolean).join(" / ") ||
                 "Studied here"}
             </p>
             {entry.start_year || entry.end_year ? (
@@ -107,7 +107,7 @@ export function ProfileDossierView({ dossier }: { dossier: Dossier }) {
             {cert.issue_date ? (
               <p className="mt-0.5 text-[11px] text-muted-foreground">
                 Issued {monthYear(cert.issue_date)}
-                {cert.expiry_date ? ` · expires ${monthYear(cert.expiry_date)}` : ""}
+                {cert.expiry_date ? ` / expires ${monthYear(cert.expiry_date)}` : ""}
               </p>
             ) : null}
             {cert.credential_url ? (

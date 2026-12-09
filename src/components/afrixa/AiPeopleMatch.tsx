@@ -15,7 +15,7 @@ export function AiPeopleMatch() {
   const match = useMutation({ mutationFn: () => run({ data: { interests } }) });
 
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-card">
+    <section className="space-y-3 rounded-md border border-border bg-card p-4">
       <div>
         <h2 className="flex items-center gap-1.5 text-sm font-semibold">
           <Sparkle size={16} weight="fill" className="text-secondary" /> People to meet
@@ -29,7 +29,7 @@ export function AiPeopleMatch() {
         onChange={(e) => setInterests(e.target.value)}
         maxLength={1000}
         placeholder="e.g. I want to grow into product design for fintech startups in Lagos"
-        className="min-h-20 rounded-xl"
+        className="min-h-20 rounded-sm"
       />
       <Button
         className="w-full"
@@ -50,9 +50,9 @@ export function AiPeopleMatch() {
             key={p.id}
             to="/talent/$id"
             params={{ id: p.id }}
-            className="flex items-start gap-3 rounded-xl border border-border p-3"
+            className="flex items-start gap-3 rounded-sm border border-border p-3"
           >
-            <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-xs font-semibold text-muted-foreground">
+            <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden bg-muted text-xs font-semibold text-muted-foreground">
               {p.avatar_url ? <img src={p.avatar_url} alt="" className="size-full object-cover" /> : initials(p.full_name ?? "A")}
             </span>
             <div className="min-w-0 flex-1">
@@ -62,7 +62,7 @@ export function AiPeopleMatch() {
               </p>
               <p className="truncate text-xs text-muted-foreground">
                 {p.headline ?? "Afrixa member"}
-                {p.country ? ` · ${p.country}` : ""}
+                {p.country ? ` / ${p.country}` : ""}
               </p>
               <p className="mt-1 text-xs leading-relaxed">{p.reason}</p>
             </div>

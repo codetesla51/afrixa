@@ -36,8 +36,8 @@ export function AddPhotoPrompt() {
   }
 
   return (
-    <section className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-card">
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
+    <section className="flex items-center gap-3 rounded-md border border-border bg-card p-4">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground ring-1 ring-border">
         {initials(profile.full_name)}
       </span>
       <div className="min-w-0 flex-1">

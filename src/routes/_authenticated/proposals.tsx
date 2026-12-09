@@ -91,12 +91,13 @@ function ProposalsPage() {
   return (
     <AppShell>
       <ScreenHeader title="Proposals" subtitle="Talent applying to your postings" back />
-      <main className="mx-auto grid w-full max-w-[1000px] gap-3 px-4 py-4 pb-8 md:grid-cols-2 md:px-8 md:py-6">
+      <main className="mx-auto w-full max-w-[900px] px-4 pb-8 pt-4 md:px-8 md:py-6">
+        <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading proposals…</p>
+          <p className="p-5 text-sm text-muted-foreground">Loading proposals…</p>
         ) : proposals.length ? (
           proposals.map((proposal) => (
-            <article key={proposal.id} className="rounded-2xl border border-border bg-card p-4 shadow-card">
+            <article key={proposal.id} className="p-4 md:p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <Link
@@ -112,12 +113,12 @@ function ProposalsPage() {
                   <p className="mt-2 text-xs font-medium text-primary">{proposal.opportunity_title}</p>
                 </div>
                 <span
-                  className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-medium ${
+                  className={`shrink-0 rounded-md border px-2 py-1 text-[11px] font-medium capitalize ${
                     proposal.status === "accepted"
-                      ? "bg-secondary/15 text-secondary"
+                      ? "border-secondary/40 bg-secondary/10 text-secondary"
                       : proposal.status === "declined"
-                        ? "bg-muted text-muted-foreground"
-                        : "bg-primary/10 text-primary"
+                        ? "border-border bg-muted text-muted-foreground"
+                        : "border-primary/25 bg-primary/5 text-primary"
                   }`}
                 >
                   {proposal.status}
@@ -127,7 +128,7 @@ function ProposalsPage() {
               <p className="mt-3 line-clamp-4 text-xs text-muted-foreground">{proposal.cover_letter}</p>
 
               {proposal.resume_url || proposal.portfolio_urls.length || proposal.years_experience ? (
-                <div className="mt-3 space-y-1.5 rounded-xl bg-muted/50 p-3">
+                <div className="mt-3 space-y-1.5 rounded-md bg-muted/50 p-3">
                   {proposal.years_experience ? (
                     <p className="text-[11px] text-muted-foreground">
                       Experience: <span className="font-medium">{proposal.years_experience}</span>
@@ -191,10 +192,11 @@ function ProposalsPage() {
             </article>
           ))
         ) : (
-          <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">
+          <p className="rounded-md border border-dashed border-border p-6 text-sm text-muted-foreground">
             No proposals yet. Post a job or gig and talent will apply here.
           </p>
         )}
+        </div>
       </main>
 
       <Dialog open={Boolean(funding)} onOpenChange={(open) => !open && setFunding(null)}>

@@ -68,7 +68,7 @@ function CompanyPage() {
     return (
       <AppShell>
         <ScreenHeader title="Company" back />
-        <main className="px-4">
+        <main className="mx-auto w-full max-w-[1100px] px-4 py-8 md:px-8">
           <p className="text-sm text-muted-foreground">Loading company…</p>
         </main>
       </AppShell>
@@ -79,13 +79,13 @@ function CompanyPage() {
     return (
       <AppShell>
         <ScreenHeader title="Company" back />
-        <main className="px-4">
-          <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">
-            This company page is not available.
-          </p>
-          <Link to="/companies" className="mt-3 inline-block text-sm font-semibold text-primary">
-            Back to company directory
-          </Link>
+        <main className="mx-auto w-full max-w-[1100px] px-4 py-8 md:px-8">
+          <div className="rounded-lg border border-border bg-card px-6 py-10 text-center">
+            <p className="text-sm font-medium text-foreground">This company page is not available.</p>
+            <Link to="/companies" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">
+              Back to company directory
+            </Link>
+          </div>
         </main>
       </AppShell>
     );
@@ -96,10 +96,15 @@ function CompanyPage() {
   return (
     <AppShell>
       <ScreenHeader title={company.name} back />
-      <main className="mx-auto w-full max-w-[1060px] space-y-5 px-4 py-4 pb-8 md:px-8 md:py-6">
+      <main className="mx-auto w-full max-w-[1100px] px-4 py-5 pb-10 md:px-8 md:py-8">
         {editing && user ? (
-          <section className="rounded-2xl border border-border bg-card p-4 shadow-card">
-            <h2 className="mb-3 text-sm font-semibold">Edit company page</h2>
+          <section className="rounded-lg border border-border bg-card p-4 md:p-6">
+            <div className="mb-4 border-b border-border pb-4">
+              <h2 className="text-sm font-semibold tracking-tight text-foreground">Edit company page</h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Update the details shown on your public company profile.
+              </p>
+            </div>
             <CompanyForm
               userId={user.id}
               company={company}
@@ -109,99 +114,133 @@ function CompanyPage() {
             />
           </section>
         ) : (
-          <>
-            <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+          <div className="space-y-6">
+            <section className="overflow-hidden rounded-lg border border-border bg-card">
               {company.cover_url ? (
                 <img src={company.cover_url} alt={`${company.name} cover`} className="h-40 w-full object-cover md:h-56" />
               ) : (
-                <div className="surface-hero h-40 w-full md:h-56" />
+                <div className="h-40 w-full bg-muted/60 md:h-56" />
               )}
               <div className="p-4 md:p-6">
-                <div className="flex items-start gap-3">
-                  {company.logo_url ? (
-                    <img
-                      src={company.logo_url}
-                      alt={`${company.name} logo`}
-                      className="-mt-12 size-16 shrink-0 rounded-2xl border-2 border-card object-cover"
-                    />
-                  ) : (
-                    <span className="-mt-12 flex size-16 shrink-0 items-center justify-center rounded-2xl border-2 border-card bg-primary/10 text-base font-bold text-primary">
-                      {initials(company.name)}
-                    </span>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <h1 className="truncate text-lg font-semibold md:text-2xl">{company.name}</h1>
-                    {company.tagline ? (
-                      <p className="mt-0.5 text-xs text-muted-foreground">{company.tagline}</p>
-                    ) : null}
+                <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                  <div className="flex min-w-0 items-start gap-3 md:gap-4">
+                    {company.logo_url ? (
+                      <img
+                        src={company.logo_url}
+                        alt={`${company.name} logo`}
+                        className="-mt-12 size-16 shrink-0 rounded-lg border border-border bg-card object-cover md:-mt-14 md:size-20"
+                      />
+                    ) : (
+                      <span className="-mt-12 flex size-16 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-base font-semibold text-foreground md:-mt-14 md:size-20 md:text-lg">
+                        {initials(company.name)}
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-xs text-muted-foreground">Company</p>
+                      <h1 className="mt-1 truncate text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+                        {company.name}
+                      </h1>
+                      {company.tagline ? (
+                        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                          {company.tagline}
+                        </p>
+                      ) : null}
+                    </div>
                   </div>
                   {isOwner ? (
-                    <Button size="sm" variant="outline" className="gap-1" onClick={() => setEditing(true)}>
-                      <PencilSimple size={14} /> Edit
+                    <Button size="sm" variant="outline" className="h-9 gap-2 rounded-md self-start" onClick={() => setEditing(true)}>
+                      <PencilSimple size={14} /> Edit page
                     </Button>
                   ) : null}
                 </div>
 
-                <ul className="mt-4 grid gap-2 text-xs text-muted-foreground md:grid-cols-2 md:text-sm">
+                <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-border pt-4 md:grid-cols-4">
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted-foreground">Industry</p>
+                    <p className="mt-1 truncate text-sm text-foreground">{company.industry ?? "-"}</p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted-foreground">Location</p>
+                    <p className="mt-1 truncate text-sm text-foreground">{company.location ?? "Africa"}</p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted-foreground">Team size</p>
+                    <p className="mt-1 font-mono text-sm tnum text-foreground">
+                      {company.company_size ? `${company.company_size}` : "-"}
+                    </p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted-foreground">Open roles</p>
+                    <p className="mt-1 font-mono text-sm tnum text-foreground">{jobs.length}</p>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
                   {company.industry ? (
-                    <li className="flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5">
                       <Buildings size={14} /> {company.industry}
-                    </li>
+                    </span>
                   ) : null}
-                  <li className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5">
                     <MapPin size={14} /> {company.location ?? "Africa"}
-                  </li>
+                  </span>
                   {company.company_size ? (
-                    <li className="flex items-center gap-2">
-                      <UsersThree size={14} /> {company.company_size} people
-                    </li>
+                    <span className="inline-flex items-center gap-1.5">
+                      <UsersThree size={14} /> <span className="font-mono tnum">{company.company_size}</span> people
+                    </span>
                   ) : null}
                   {company.website ? (
-                    <li className="flex items-center gap-2">
-                      <Globe size={14} />
-                      <a
-                        href={company.website}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className="truncate font-semibold text-primary"
-                      >
-                        {company.website.replace(/^https?:\/\//, "")}
-                      </a>
-                    </li>
+                    <a
+                      href={company.website}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex min-w-0 items-center gap-1.5 text-primary hover:underline"
+                    >
+                      <Globe size={14} className="shrink-0" />
+                      <span className="truncate">{company.website.replace(/^https?:\/\//, "")}</span>
+                    </a>
                   ) : null}
-                </ul>
+                </div>
               </div>
             </section>
 
-            <section className="rounded-2xl border border-border bg-card p-5 shadow-card md:p-6">
-              <h2 className="text-base font-semibold">About</h2>
-              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+            <section className="rounded-lg border border-border bg-card p-5 md:p-6">
+              <h2 className="text-base font-semibold tracking-tight text-foreground">About</h2>
+              <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
                 {company.about ?? "This company has not added an about section yet."}
               </p>
             </section>
 
-            <section className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-2 text-sm font-semibold">
-                  <Briefcase size={16} /> Open roles ({jobs.length})
-                </h2>
+            <section className="space-y-4">
+              <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
+                <div>
+                  <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight text-foreground">
+                    <Briefcase size={16} /> Open roles
+                  </h2>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    <span className="font-mono tnum">{jobs.length}</span> active {jobs.length === 1 ? "role" : "roles"}
+                  </p>
+                </div>
                 {isOwner ? (
-                  <Link to="/gigs" className="text-xs font-semibold text-primary">
+                  <Link to="/gigs" className="text-xs font-medium text-primary hover:underline">
                     Post a role
                   </Link>
                 ) : null}
               </div>
               {jobs.length ? (
-                <div className="grid gap-3 md:grid-cols-2">
+                <div className="grid gap-4 md:grid-cols-2">
                   {jobs.map((job) => <OpportunityCard key={job.id} opportunity={job} />)}
                 </div>
               ) : (
-                <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">
-                  No open roles from {company.name} right now.
-                </p>
+                <div className="rounded-lg border border-border bg-card px-6 py-10 text-center">
+                  <p className="text-sm font-medium text-foreground">No open roles right now</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {company.name} has no active listings at the moment.
+                  </p>
+                </div>
               )}
             </section>
-          </>
+          </div>
         )}
       </main>
     </AppShell>

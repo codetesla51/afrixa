@@ -26,15 +26,12 @@ import {
 } from "@/lib/workspace.functions";
 import { AppShell, ScreenHeader } from "@/components/afrixa/AppShell";
 import { useAuth } from "@/hooks/useAuth";
-import { useNotifications } from "@/hooks/useNotifications";
 import { uploadUserFile } from "@/lib/uploads";
 import { initials, money } from "@/lib/afrixa";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { ProfileDossierEditor } from "@/components/afrixa/ProfileDossierEditor";
-import { Progress } from "@/components/ui/progress";
-
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
@@ -59,7 +56,6 @@ export const Route = createFileRoute("/_authenticated/profile")({
 function ProfilePage() {
   const { profile, user, signOut, refreshProfile } = useAuth();
   const queryClient = useQueryClient();
-  const { unread } = useNotifications();
   const avatarInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [newItem, setNewItem] = useState({ title: "", category: "" });
@@ -118,7 +114,6 @@ function ProfilePage() {
     }
   }
 
-
   const { data: portfolio = [] } = useQuery({
     queryKey: ["portfolio", user?.id],
     enabled: Boolean(user?.id),
@@ -132,6 +127,7 @@ function ProfilePage() {
   });
 
   const latestAssessment = assessments[0];
+  const profileStrength = profile?.profile_strength ?? 0;
 
   return (
     <AppShell>
@@ -139,308 +135,330 @@ function ProfilePage() {
         title="Profile"
         subtitle={profile?.role === "client" ? "Hiring account" : "Talent account"}
         action={
-          <div className="flex items-center gap-2">
-            <Link
-              to="/notifications"
-              aria-label="Notifications"
-              className="relative flex size-9 items-center justify-center rounded-full border border-border bg-card"
-            >
-              <Bell size={18} />
-              {unread ? (
-                <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-secondary text-[9px] font-bold text-secondary-foreground">
-                  {unread > 9 ? "9+" : unread}
-                </span>
-              ) : null}
-            </Link>
-            <Link
-              to="/payment-setup"
-              aria-label="Payment settings"
-              className="flex size-9 items-center justify-center rounded-full border border-border bg-card"
-            >
-              <Gear size={18} />
-            </Link>
-          </div>
+          <Link
+            to="/payment-setup"
+            aria-label="Payment settings"
+            className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-muted/40"
+          >
+            <Gear size={17} />
+          </Link>
         }
       />
 
-      <main className="space-y-5 px-4 py-4 md:px-8 md:py-6">
-        <section className="surface-hero overflow-hidden rounded-3xl p-5 text-primary-foreground shadow-lift md:p-7">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            <button
-              type="button"
-              onClick={() => avatarInput.current?.click()}
-              disabled={busy}
-              aria-label="Change profile photo"
-              className="relative size-20 shrink-0 overflow-hidden rounded-3xl bg-white/15 md:size-24"
-            >
-              {profile?.avatar_url ? (
-                <img src={profile.avatar_url} alt="Profile photo" className="size-full object-cover" />
-              ) : (
-                <span className="flex size-full items-center justify-center text-2xl font-bold">
-                  {initials(profile?.full_name)}
-                </span>
-              )}
-              <span className="absolute inset-x-0 bottom-0 flex items-center justify-center bg-black/40 py-1">
-                <Camera size={13} weight="bold" />
-              </span>
-            </button>
-            <input
-              ref={avatarInput}
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(event) => void onAvatarPicked(event.target.files?.[0])}
-            />
-
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-                <span className="rounded-full bg-white/15 px-2.5 py-1 capitalize">
-                  {profile?.role ?? "member"}
-                </span>
-                {profile?.verified ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1">
-                    <ShieldCheck size={13} weight="fill" /> Verified
+      <main className="px-4 py-5 md:px-8 md:py-8">
+        <div className="mx-auto w-full max-w-6xl space-y-6">
+          <section className="overflow-hidden rounded-lg border border-border bg-card">
+            <div className="border-b border-border bg-primary px-5 py-6 text-primary-foreground md:px-7 md:py-7">
+              <div className="flex flex-col gap-5 md:flex-row md:items-start">
+                <button
+                  type="button"
+                  onClick={() => avatarInput.current?.click()}
+                  disabled={busy}
+                  aria-label="Change profile photo"
+                  className="group relative size-20 shrink-0 overflow-hidden rounded-xl border border-primary-foreground/20 bg-primary-foreground/10 md:size-24"
+                >
+                  {profile?.avatar_url ? (
+                    <img src={profile.avatar_url} alt="Profile photo" className="size-full object-cover" />
+                  ) : (
+                    <span className="flex size-full items-center justify-center text-2xl font-bold">
+                      {initials(profile?.full_name)}
+                    </span>
+                  )}
+                  <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-black/35 py-1.5 text-[11px] font-medium text-primary-foreground">
+                    <Camera size={13} weight="bold" />
+                    <span className="hidden sm:inline">Change</span>
                   </span>
-                ) : (
-                  <Link
-                    to="/verify"
-                    className="inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-foreground"
-                  >
-                    <ShieldCheck size={13} /> Get verified
-                  </Link>
-                )}
-                {profile?.country ? (
-                  <span className="rounded-full bg-white/15 px-2.5 py-1">{profile.country}</span>
-                ) : null}
+                </button>
+                <input
+                  ref={avatarInput}
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(event) => void onAvatarPicked(event.target.files?.[0])}
+                />
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-primary-foreground/75">
+                    <span className="font-medium capitalize text-primary-foreground">{profile?.role ?? "member"}</span>
+                    {profile?.country ? (
+                      <>
+                        <span aria-hidden>/</span>
+                        <span>{profile.country}</span>
+                      </>
+                    ) : null}
+                    {profile?.verified ? (
+                      <>
+                        <span aria-hidden>/</span>
+                        <span className="inline-flex items-center gap-1 font-medium text-primary-foreground">
+                          <ShieldCheck size={13} weight="fill" /> Verified
+                        </span>
+                      </>
+                    ) : null}
+                  </div>
+
+                  <h2 className="mt-2 truncate text-2xl font-bold tracking-tight md:text-3xl">
+                    {profile?.full_name ?? "Afrixa member"}
+                  </h2>
+                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-primary-foreground/80 md:text-base">
+                    {profile?.headline ?? profile?.business_name ?? "Add a headline so clients know what you do."}
+                  </p>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    {user ? (
+                      <Link
+                        to="/talent/$id"
+                        params={{ id: user.id }}
+                        className="inline-flex items-center gap-2 rounded-md border border-primary-foreground/20 bg-primary-foreground/5 px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/10"
+                      >
+                        View public profile <ArrowRight size={14} />
+                      </Link>
+                    ) : null}
+                    {!profile?.verified ? (
+                      <Link
+                        to="/verify"
+                        className="inline-flex items-center gap-2 rounded-md bg-gold px-3 py-2 text-sm font-medium text-gold-foreground transition-colors hover:bg-gold/90"
+                      >
+                        <ShieldCheck size={15} /> Get verified
+                      </Link>
+                    ) : null}
+                  </div>
+                </div>
               </div>
-              <h2 className="mt-2 truncate text-2xl font-bold md:text-3xl">
-                {profile?.full_name ?? "Afrixa member"}
-              </h2>
-              <p className="mt-1 max-w-xl text-sm text-primary-foreground/75 md:text-base">
-                {profile?.headline ?? profile?.business_name ?? "Ready for verified work"}
-              </p>
-              {profile?.bio ? (
-                <p className="mt-3 max-w-2xl text-sm text-primary-foreground/80">{profile.bio}</p>
-              ) : null}
-              {user ? (
-                <Link
-                  to="/talent/$id"
-                  params={{ id: user.id }}
-                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4 decoration-white/40"
-                >
-                  View public profile <ArrowRight size={14} />
-                </Link>
-              ) : null}
             </div>
-          </div>
-        </section>
 
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
-          <div className="space-y-5">
-            <section className="grid grid-cols-3 gap-3">
-              <div className="rounded-2xl border border-border bg-card p-4 shadow-card">
-                <p className="text-xs text-muted-foreground">Profile strength</p>
-                <p className="mt-1 text-xl font-bold text-secondary">
-                  {profile?.profile_strength ?? 0}%
-                </p>
-                <Progress value={profile?.profile_strength ?? 0} className="mt-3 h-1.5" />
-              </div>
-              <div className="rounded-2xl border border-border bg-card p-4 shadow-card">
-                <p className="text-xs text-muted-foreground">In escrow</p>
-                <p className="mt-1 text-xl font-bold">{money(escrowBalance)}</p>
-              </div>
-              <div className="rounded-2xl border border-border bg-card p-4 shadow-card">
-                <p className="text-xs text-muted-foreground">Total earned</p>
-                <p className="mt-1 text-xl font-bold">{money(profile?.total_earned ?? 0)}</p>
-              </div>
-            </section>
-
-            {profile?.role === "client" ? null : (
-              <ProfileDossierEditor
-                userId={user!.id}
-                hourlyRate={profile?.hourly_rate ?? null}
-                onRateSaved={refreshProfile}
-              />
-            )}
-
-            <section className="rounded-2xl border border-border bg-card p-5 shadow-card">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-base font-semibold">Portfolio</h2>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Work samples clients can scan in seconds
-                  </p>
+            <div className="grid gap-0 border-b border-border md:grid-cols-3 md:divide-x md:divide-border">
+              <StatBlock label="Profile strength" value={`${profileStrength}%`}>
+                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
+                  <div className="h-full bg-secondary transition-[width] duration-200" style={{ width: `${profileStrength}%` }} />
                 </div>
-                <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">
-                  {portfolio.length}
-                </span>
-              </div>
+              </StatBlock>
+              <StatBlock label="In escrow" value={money(escrowBalance)} />
+              <StatBlock label="Total earned" value={money(profile?.total_earned ?? 0)} />
+            </div>
 
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {portfolio.map((item) => (
-                  <article
-                    key={item.id}
-                    className="rounded-xl border border-border bg-background p-4"
-                  >
-                    <h3 className="truncate text-sm font-semibold">{item.title}</h3>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {item.category ?? "Portfolio item"}
+            {profile?.bio ? (
+              <div className="px-5 py-5 md:px-7">
+                <p className="text-xs font-medium text-muted-foreground">About</p>
+                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-foreground">{profile.bio}</p>
+              </div>
+            ) : null}
+          </section>
+
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start">
+            <div className="space-y-6">
+              {profile?.role === "client" ? null : (
+                <ProfileDossierEditor
+                  userId={user!.id}
+                  hourlyRate={profile?.hourly_rate ?? null}
+                  onRateSaved={refreshProfile}
+                />
+              )}
+
+              <section className="rounded-lg border border-border bg-card">
+                <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+                  <div>
+                    <h2 className="text-base font-semibold tracking-tight text-foreground">Portfolio</h2>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                      Work samples clients can scan quickly.
                     </p>
-                  </article>
-                ))}
-                {portfolio.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-border p-5 text-sm text-muted-foreground sm:col-span-2">
-                    Add portfolio work to strengthen your profile.
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="mt-4 grid gap-2 rounded-xl border border-border bg-background p-3 sm:grid-cols-[1.4fr_1fr_auto]">
-                <Input
-                  value={newItem.title}
-                  onChange={(event) => setNewItem((prev) => ({ ...prev, title: event.target.value }))}
-                  placeholder="Project title"
-                  className="h-11 rounded-lg"
-                />
-                <Input
-                  value={newItem.category}
-                  onChange={(event) =>
-                    setNewItem((prev) => ({ ...prev, category: event.target.value }))
-                  }
-                  placeholder="Category (optional)"
-                  className="h-11 rounded-lg"
-                />
-                <Button
-                  className="h-11 rounded-lg sm:px-4"
-                  disabled={busy || !newItem.title.trim()}
-                  onClick={() => void addPortfolioItem()}
-                >
-                  <Plus size={16} /> Add
-                </Button>
-              </div>
-            </section>
-          </div>
-
-          <div className="space-y-5">
-            <section className="rounded-2xl border border-border bg-card p-5 shadow-card">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-base font-semibold">Skill assessment</h2>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {latestAssessment
-                      ? `${latestAssessment.level} - ${latestAssessment.score}%`
-                      : "Earn a visible skills badge"}
-                  </p>
+                  </div>
+                  <span className="tnum text-sm text-muted-foreground">{portfolio.length}</span>
                 </div>
-                <Link
-                  to="/assessment"
-                  aria-label="Open assessment"
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground"
-                >
-                  <Certificate size={18} weight="bold" />
-                </Link>
-              </div>
-              {latestAssessment ? (
-                <div className="mt-4 space-y-2">
-                  {assessments.slice(0, 3).map((item) => (
-                    <div key={item.id} className="flex items-center justify-between text-sm">
-                      <span className="truncate pr-3">{item.skill}</span>
-                      <span className="font-semibold text-secondary">{item.score}%</span>
+
+                <div className="divide-y divide-border">
+                  {portfolio.length > 0 ? (
+                    portfolio.map((item) => (
+                      <article key={item.id} className="flex items-start justify-between gap-4 px-5 py-4">
+                        <div className="min-w-0">
+                          <h3 className="truncate text-sm font-medium text-foreground">{item.title}</h3>
+                          <p className="mt-1 text-sm text-muted-foreground">{item.category ?? "Portfolio item"}</p>
+                        </div>
+                      </article>
+                    ))
+                  ) : (
+                    <p className="px-5 py-8 text-sm leading-relaxed text-muted-foreground">
+                      No portfolio items yet. Add a project title and category to show your work.
+                    </p>
+                  )}
+                </div>
+
+                <div className="border-t border-border px-5 py-4">
+                  <div className="grid gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]">
+                    <Input
+                      value={newItem.title}
+                      onChange={(event) => setNewItem((prev) => ({ ...prev, title: event.target.value }))}
+                      placeholder="Project title"
+                      className="h-11 rounded-md bg-background"
+                    />
+                    <Input
+                      value={newItem.category}
+                      onChange={(event) =>
+                        setNewItem((prev) => ({ ...prev, category: event.target.value }))
+                      }
+                      placeholder="Category (optional)"
+                      className="h-11 rounded-md bg-background"
+                    />
+                    <Button
+                      className="h-11 rounded-md px-4"
+                      disabled={busy || !newItem.title.trim()}
+                      onClick={() => void addPortfolioItem()}
+                    >
+                      <Plus size={16} /> Add item
+                    </Button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div className="space-y-6">
+              <section className="rounded-lg border border-border bg-card">
+                <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+                  <div>
+                    <h2 className="text-base font-semibold tracking-tight text-foreground">Skills assessment</h2>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                      {latestAssessment
+                        ? `${latestAssessment.level} / ${latestAssessment.score}%`
+                        : "Earn a visible skills badge on your profile."}
+                    </p>
+                  </div>
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-foreground">
+                    <Certificate size={18} />
+                  </span>
+                </div>
+                <div className="px-5 py-4">
+                  {latestAssessment ? (
+                    <div className="space-y-3">
+                      {assessments.slice(0, 3).map((item) => (
+                        <div key={item.id} className="flex items-center justify-between gap-4 text-sm">
+                          <span className="truncate text-foreground">{item.skill}</span>
+                          <span className="tnum text-muted-foreground">{item.score}%</span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <Button asChild variant="outline" className="mt-4 h-10 w-full rounded-lg">
-                  <Link to="/assessment">Take the assessment</Link>
-                </Button>
-              )}
-            </section>
-
-            <section className="rounded-2xl border border-border bg-card p-5 shadow-card">
-              <h2 className="text-base font-semibold">Verification</h2>
-              {profile?.verified ? (
-                <p className="mt-2 flex items-center gap-2 text-sm text-secondary">
-                  <ShieldCheck size={18} weight="fill" /> Identity verified
-                </p>
-              ) : (
-                <>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Verified members get more replies and higher-paying work.
-                  </p>
-                  <Button asChild className="mt-3 h-10 w-full rounded-lg">
-                    <Link to="/verify">Verify identity</Link>
+                  ) : (
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      No assessment yet. A completed score helps clients trust your skills faster.
+                    </p>
+                  )}
+                  <Button asChild variant="outline" className="mt-4 h-10 w-full rounded-md bg-background">
+                    <Link to="/assessment">{latestAssessment ? "View assessment" : "Take assessment"}</Link>
                   </Button>
-                </>
-              )}
-            </section>
-
-            {profile?.role === "client" ? (
-              <section className="grid grid-cols-2 gap-3">
-                <Link
-                  to="/proposals"
-                  className="rounded-2xl border border-border bg-card p-4 text-sm font-semibold shadow-card transition-colors hover:border-secondary"
-                >
-                  <Certificate size={20} className="mb-2 text-primary" /> Proposals
-                </Link>
-                <Link
-                  to="/talent"
-                  className="rounded-2xl border border-border bg-card p-4 text-sm font-semibold shadow-card transition-colors hover:border-secondary"
-                >
-                  <Users size={20} className="mb-2 text-secondary" /> Find talent
-                </Link>
-              </section>
-            ) : (
-              <section className="flex items-center justify-between rounded-2xl border border-border bg-card p-5 shadow-card">
-                <div className="pr-3">
-                  <h2 className="text-base font-semibold">Discoverable</h2>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Let clients find you in talent search
-                  </p>
                 </div>
-                <Switch
-                  checked={discoverable}
-                  onCheckedChange={(next) => void toggleDiscoverable(next)}
-                />
               </section>
-            )}
 
-            <section className="rounded-2xl border border-border bg-card p-5 shadow-card">
-              <h2 className="text-base font-semibold">Account</h2>
-              <div className="mt-3 space-y-1">
-                <Link
-                  to="/wallet"
-                  className="flex items-center gap-3 rounded-lg px-2 py-2.5 text-sm font-medium hover:bg-muted"
-                >
-                  <Wallet size={18} className="text-secondary" /> Wallet and escrows
-                  <ArrowRight size={14} className="ml-auto text-muted-foreground" />
-                </Link>
-                <Link
-                  to="/payment-setup"
-                  className="flex items-center gap-3 rounded-lg px-2 py-2.5 text-sm font-medium hover:bg-muted"
-                >
-                  <CreditCard size={18} className="text-secondary" /> Payout methods
-                  <ArrowRight size={14} className="ml-auto text-muted-foreground" />
-                </Link>
-                <Link
-                  to="/notifications"
-                  className="flex items-center gap-3 rounded-lg px-2 py-2.5 text-sm font-medium hover:bg-muted"
-                >
-                  <Bell size={18} className="text-secondary" /> Notifications
-                  <ArrowRight size={14} className="ml-auto text-muted-foreground" />
-                </Link>
-              </div>
-            </section>
+              <section className="rounded-lg border border-border bg-card px-5 py-4">
+                <div className="flex items-start gap-3">
+                  <span className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md ${profile?.verified ? "bg-secondary/10 text-secondary" : "bg-muted text-foreground"}`}>
+                    <ShieldCheck size={18} weight={profile?.verified ? "fill" : "regular"} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-base font-semibold tracking-tight text-foreground">Verification</h2>
+                    {profile?.verified ? (
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                        Your identity is verified. Your badge is visible on your profile.
+                      </p>
+                    ) : (
+                      <>
+                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                          Verified members get more replies and build trust faster.
+                        </p>
+                        <Button asChild className="mt-4 h-10 rounded-md px-4">
+                          <Link to="/verify">Verify identity</Link>
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </section>
 
-            <Button
-              variant="outline"
-              className="h-12 w-full rounded-xl bg-card"
-              onClick={() => signOut()}
-            >
-              <SignOut size={16} /> Sign out
-            </Button>
+              {profile?.role === "client" ? (
+                <section className="rounded-lg border border-border bg-card">
+                  <div className="border-b border-border px-5 py-4">
+                    <h2 className="text-base font-semibold tracking-tight text-foreground">Hiring tools</h2>
+                  </div>
+                  <div className="divide-y divide-border">
+                    <QuickLink to="/proposals" icon={<Certificate size={18} />} label="Proposals" />
+                    <QuickLink to="/talent" icon={<Users size={18} />} label="Find talent" />
+                  </div>
+                </section>
+              ) : (
+                <section className="rounded-lg border border-border bg-card px-5 py-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <h2 className="text-base font-semibold tracking-tight text-foreground">Discoverable</h2>
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                        Let clients find you in talent search.
+                      </p>
+                    </div>
+                    <Switch
+                      checked={discoverable}
+                      onCheckedChange={(next) => void toggleDiscoverable(next)}
+                    />
+                  </div>
+                </section>
+              )}
+
+              <section className="rounded-lg border border-border bg-card">
+                <div className="border-b border-border px-5 py-4">
+                  <h2 className="text-base font-semibold tracking-tight text-foreground">Account</h2>
+                </div>
+                <div className="divide-y divide-border">
+                  <QuickLink to="/wallet" icon={<Wallet size={18} />} label="Wallet and escrows" />
+                  <QuickLink to="/payment-setup" icon={<CreditCard size={18} />} label="Payout methods" />
+                  <QuickLink to="/notifications" icon={<Bell size={18} />} label="Notifications" />
+                </div>
+              </section>
+
+              <Button
+                variant="outline"
+                className="h-11 w-full rounded-md bg-card justify-center"
+                onClick={() => signOut()}
+              >
+                <SignOut size={16} /> Sign out
+              </Button>
+            </div>
           </div>
         </div>
       </main>
     </AppShell>
+  );
+}
+
+function StatBlock({
+  label,
+  value,
+  children,
+}: {
+  label: string;
+  value: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="px-5 py-4 md:px-6">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="mt-2 tnum text-2xl font-semibold tracking-tight text-foreground">{value}</p>
+      {children}
+    </div>
+  );
+}
+
+function QuickLink({
+  to,
+  icon,
+  label,
+}: {
+  to: "/wallet" | "/payment-setup" | "/notifications" | "/proposals" | "/talent";
+  icon: React.ReactNode;
+  label: string;
+}) {
+  return (
+    <Link
+      to={to}
+      className="flex items-center gap-3 px-5 py-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/30"
+    >
+      <span className="text-muted-foreground">{icon}</span>
+      <span className="min-w-0 flex-1">{label}</span>
+      <ArrowRight size={15} className="shrink-0 text-muted-foreground" />
+    </Link>
   );
 }

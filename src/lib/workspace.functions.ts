@@ -281,6 +281,21 @@ export const listWalletEscrows = createServerFn({ method: "GET" })
     `;
   });
 
+export const getEarningsSeries = createServerFn({ method: "GET" })
+  .middleware([requireAuth])
+  .handler(async ({ context }) => {
+    return await sql<{ month: string; credited: string; debited: string }[]>`
+      SELECT to_char(date_trunc('month', created_at), 'YYYY-MM') AS month,
+             COALESCE(SUM(CASE WHEN type = 'credit' THEN amount END), 0)::text AS credited,
+             COALESCE(SUM(CASE WHEN type = 'debit' THEN amount END), 0)::text AS debited
+      FROM public.transactions
+      WHERE user_id = ${context.userId}::uuid
+        AND created_at >= date_trunc('month', now()) - interval '5 months'
+      GROUP BY 1
+      ORDER BY 1
+    `;
+  });
+
 export const listWalletTransactions = createServerFn({ method: "GET" })
   .middleware([requireAuth])
   .handler(async ({ context }) => {

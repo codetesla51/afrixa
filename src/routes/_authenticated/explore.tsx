@@ -94,7 +94,7 @@ function ExplorePage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search opportunities"
-              className="h-12 bg-card pl-10"
+              className="h-11 bg-card pl-10"
             />
           </div>
           <button
@@ -102,7 +102,7 @@ function ExplorePage() {
             aria-label="Filters"
             onClick={() => setShowFilters((open) => !open)}
             className={cn(
-              "flex size-12 shrink-0 items-center justify-center rounded-md border md:hidden",
+              "grid size-11 shrink-0 place-items-center rounded-md border md:hidden",
               showFilters ? "border-secondary text-secondary" : "border-border bg-card",
             )}
           >
@@ -110,26 +110,34 @@ function ExplorePage() {
           </button>
         </div>
 
-        {showFilters ? (
-          <div className={cn("rounded-2xl border border-border bg-card p-4 md:flex md:items-center md:gap-4", showFilters ? "block" : "hidden md:flex")}>
-            <p className="mb-2 text-xs font-medium text-muted-foreground md:mb-0 md:shrink-0">Country</p>
-            <Select value={country} onValueChange={setCountry}>
-              <SelectTrigger className="h-11 md:w-64">
-                <SelectValue placeholder="Any country" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Any country</SelectItem>
-                {COUNTRIES.map((item) => (
-                  <SelectItem key={item} value={item}>
-                    {item}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        ) : null}
+        <div
+          className={cn(
+            "items-center gap-4 border border-border bg-card p-4 md:flex",
+            showFilters ? "flex" : "hidden",
+          )}
+        >
+          <p className="mb-2 text-xs font-medium text-muted-foreground md:mb-0 md:shrink-0">
+            Country
+          </p>
+          <Select value={country} onValueChange={setCountry}>
+            <SelectTrigger className="h-11 md:w-64">
+              <SelectValue placeholder="Any country" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Any country</SelectItem>
+              {COUNTRIES.map((item) => (
+                <SelectItem key={item} value={item}>
+                  {item}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="tnum ml-auto text-xs text-muted-foreground">
+            {results.length} results
+          </p>
+        </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
+        <div className="no-scrollbar -mx-4 flex gap-6 overflow-x-auto border-b border-border px-4 md:mx-0 md:px-0">
           {CATEGORIES.map((item) => (
             <button
               key={item.key}
@@ -141,10 +149,10 @@ function ExplorePage() {
                 })
               }
               className={cn(
-                "shrink-0 rounded-full border px-4 py-2 text-xs font-medium transition-colors",
+                "shrink-0 border-b-2 border-transparent pb-2 text-sm font-medium transition-colors",
                 category === item.key
-                  ? "border-secondary bg-secondary/10 text-secondary"
-                  : "border-border bg-card text-muted-foreground",
+                  ? "border-gold text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {item.label}
@@ -155,7 +163,7 @@ function ExplorePage() {
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Searching…</p>
         ) : results.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border p-8 text-center">
+          <div className="rounded-md border border-dashed border-border p-8 text-center">
             <p className="text-sm font-medium">No matches</p>
             <p className="mt-1 text-xs text-muted-foreground">
               Try a different category, country or keyword.

@@ -186,11 +186,11 @@ export function ProfileDossierEditor({
     onError: (error: Error) => toast.error(error.message),
   });
 
-  const input = "h-11 rounded-xl";
+  const input = "h-11 rounded-sm";
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-border bg-card p-4 shadow-card">
+      <section className="rounded-md border border-border bg-card p-4">
         <h2 className="text-base font-semibold">Hourly rate</h2>
         <p className="mt-1 text-xs text-muted-foreground">
           Shown on your public profile so clients know your starting price.
@@ -211,7 +211,7 @@ export function ProfileDossierEditor({
       </section>
 
       {/* Skills */}
-      <section className="rounded-2xl border border-border bg-card p-4 shadow-card">
+      <section className="rounded-md border border-border bg-card p-4">
         <SectionHeader
           icon={<Sparkle size={18} className="text-secondary" />}
           title="Skills"
@@ -227,7 +227,7 @@ export function ProfileDossierEditor({
                     <span className="truncate font-medium">{skill.name}</span>
                     <span className="text-xs capitalize text-muted-foreground">
                       {skill.level}
-                      {skill.years ? ` · ${skill.years} yr` : ""}
+                      {skill.years ? ` / ${skill.years} yr` : ""}
                     </span>
                   </div>
                   <Progress value={skillPercent(skill.level)} className="mt-1.5 h-1.5" />
@@ -243,7 +243,7 @@ export function ProfileDossierEditor({
           )}
 
           {openForm === "skill" ? (
-            <div className="space-y-2 rounded-xl border border-border p-3">
+            <div className="space-y-2 rounded-sm border border-border p-3">
               <Input
                 value={skillName}
                 onChange={(event) => setSkillName(event.target.value)}
@@ -257,7 +257,7 @@ export function ProfileDossierEditor({
                     type="button"
                     onClick={() => setSkillLevel(level.value)}
                     className={cn(
-                      "rounded-full border px-3 py-1.5 text-xs font-medium",
+                      "rounded-sm border px-2.5 py-1 text-xs font-medium",
                       skillLevel === level.value
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border",
@@ -287,7 +287,7 @@ export function ProfileDossierEditor({
       </section>
 
       {/* Experience */}
-      <section className="rounded-2xl border border-border bg-card p-4 shadow-card">
+      <section className="rounded-md border border-border bg-card p-4">
         <SectionHeader
           icon={<Briefcase size={18} className="text-primary" />}
           title="Experience"
@@ -302,7 +302,7 @@ export function ProfileDossierEditor({
                   <h3 className="text-sm font-semibold">{row.title}</h3>
                   <p className="text-xs text-muted-foreground">
                     {row.company}
-                    {row.location ? ` · ${row.location}` : ""}
+                    {row.location ? ` / ${row.location}` : ""}
                   </p>
                   <p className="mt-0.5 text-[11px] text-muted-foreground">
                     {monthYear(row.start_date)} -{" "}
@@ -323,7 +323,7 @@ export function ProfileDossierEditor({
           )}
 
           {openForm === "experience" ? (
-            <div className="space-y-2 rounded-xl border border-border p-3">
+            <div className="space-y-2 rounded-sm border border-border p-3">
               <Input
                 value={job.title}
                 onChange={(event) => setJob((prev) => ({ ...prev, title: event.target.value }))}
@@ -361,12 +361,12 @@ export function ProfileDossierEditor({
                   className={input}
                 />
               </div>
-              <label className="flex items-center justify-between rounded-xl border border-border px-3 py-2 text-sm">
+              <label className="flex items-center justify-between rounded-sm border border-border px-3 py-2 text-sm">
                 I currently work here
                 <Switch checked={current} onCheckedChange={setCurrent} />
               </label>
               {current ? (
-                <label className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2 text-sm">
+                <label className="flex items-center justify-between gap-3 rounded-sm border border-border px-3 py-2 text-sm">
                   <span>
                     Update my headline
                     <span className="block text-[11px] text-muted-foreground">
@@ -376,7 +376,7 @@ export function ProfileDossierEditor({
                   <Switch checked={updateHeadline} onCheckedChange={setUpdateHeadline} />
                 </label>
               ) : null}
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2 text-sm">
+              <label className="flex items-center justify-between gap-3 rounded-sm border border-border px-3 py-2 text-sm">
                 <span>
                   Share with your network
                   <span className="block text-[11px] text-muted-foreground">
@@ -406,7 +406,7 @@ export function ProfileDossierEditor({
       </section>
 
       {/* Education */}
-      <section className="rounded-2xl border border-border bg-card p-4 shadow-card">
+      <section className="rounded-md border border-border bg-card p-4">
         <SectionHeader
           icon={<GraduationCap size={18} className="text-primary" />}
           title="Education"
@@ -420,7 +420,7 @@ export function ProfileDossierEditor({
                 <div className="min-w-0 flex-1">
                   <h3 className="text-sm font-semibold">{row.school}</h3>
                   <p className="text-xs text-muted-foreground">
-                    {[row.qualification, row.field_of_study].filter(Boolean).join(" · ") ||
+                    {[row.qualification, row.field_of_study].filter(Boolean).join(" / ") ||
                       "Studied here"}
                   </p>
                   {row.start_year || row.end_year ? (
@@ -440,7 +440,7 @@ export function ProfileDossierEditor({
           )}
 
           {openForm === "education" ? (
-            <div className="space-y-2 rounded-xl border border-border p-3">
+            <div className="space-y-2 rounded-sm border border-border p-3">
               <Input
                 value={school.school}
                 onChange={(event) =>
@@ -498,7 +498,7 @@ export function ProfileDossierEditor({
       </section>
 
       {/* Certifications */}
-      <section className="rounded-2xl border border-border bg-card p-4 shadow-card">
+      <section className="rounded-md border border-border bg-card p-4">
         <SectionHeader
           icon={<Certificate size={18} className="text-secondary" />}
           title="Certifications"
@@ -529,7 +529,7 @@ export function ProfileDossierEditor({
           )}
 
           {openForm === "certification" ? (
-            <div className="space-y-2 rounded-xl border border-border p-3">
+            <div className="space-y-2 rounded-sm border border-border p-3">
               <Input
                 value={cert.name}
                 onChange={(event) => setCert((prev) => ({ ...prev, name: event.target.value }))}

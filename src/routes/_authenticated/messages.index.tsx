@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ChatCircleText, MagnifyingGlass, Paperclip } from "@phosphor-icons/react";
+import { ChatCircleText, MagnifyingGlass, PaperPlaneTilt } from "@phosphor-icons/react";
 
 import { listConversations } from "@/lib/workspace.functions";
 import { AppShell, ScreenHeader } from "@/components/afrixa/AppShell";
@@ -56,74 +56,110 @@ function MessagesPage() {
   });
 
   const filtered = rows.filter((r) => r.otherName.toLowerCase().includes(q.toLowerCase()));
+  const unreadTotal = rows.reduce((sum, row) => sum + row.unread, 0);
 
   return (
     <AppShell>
-      <ScreenHeader title="Messages" subtitle="Chat with your network in real time" />
-      <main className="mx-auto w-full max-w-3xl space-y-3 px-4 md:px-8">
-        <div className="relative">
-          <MagnifyingGlass size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search messages" className="bg-card pl-9" />
+      <ScreenHeader
+        title="Messages"
+        subtitle={unreadTotal > 0 ? `${unreadTotal} unread` : "Your conversations"}
+      />
+
+      <main className="mx-auto w-full max-w-2xl pb-10">
+        <div className="sticky top-0 z-10 border-b border-border bg-card px-4 py-3 md:px-6">
+          <div className="relative">
+            <MagnifyingGlass
+              size={16}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search by name"
+              className="bg-background pl-9"
+              aria-label="Search conversations"
+            />
+          </div>
         </div>
+
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading conversations…</p>
+          <p className="px-4 py-6 text-sm text-muted-foreground md:px-6">Loading conversations…</p>
         ) : filtered.length ? (
-          <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-              {filtered.map((r) => (
-                <div key={r.id} className="flex items-center gap-3 p-4 transition-colors hover:bg-muted/50">
-                  <Link
-                    to="/talent/$id"
-                    params={{ id: r.otherId }}
-                    aria-label={`View ${r.otherName}'s profile`}
-                    className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
+          <ul className="divide-y divide-border">
+            {filtered.map((r) => (
+              <li key={r.id}>
+                <Link
+                  to="/messages/$id"
+                  params={{ id: r.id }}
+                  className={cn(
+                    "group relative flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/50 md:px-6",
+                    r.unread > 0 && "bg-gold/[0.04]",
+                  )}
+                >
+                  {r.unread > 0 ? (
+                    <span aria-hidden className="absolute inset-y-3 left-0 w-0.5 rounded-r bg-gold" />
+                  ) : null}
+
+                  <span className="relative shrink-0">
                     {r.otherAvatar ? (
-                      <img src={r.otherAvatar} alt="" className="size-12 rounded-full object-cover" />
+                      <img
+                        src={r.otherAvatar}
+                        alt=""
+                        className="size-11 rounded-full object-cover ring-1 ring-border"
+                      />
                     ) : (
-                      <span className="surface-hero flex size-12 items-center justify-center rounded-full text-sm font-bold text-primary-foreground">
+                      <span className="surface-hero grid size-11 place-items-center rounded-full text-sm font-bold text-primary-foreground">
                         {initials(r.otherName)}
                       </span>
                     )}
-                  </Link>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <Link
-                        to="/talent/$id"
-                        params={{ id: r.otherId }}
-                        className={cn("truncate text-sm hover:underline", r.unread ? "font-bold" : "font-semibold")}
+                  </span>
+
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span
+                        className={cn(
+                          "truncate text-sm",
+                          r.unread > 0 ? "font-bold" : "font-semibold",
+                        )}
                       >
                         {r.otherName}
-                      </Link>
-                      <span className="shrink-0 text-[11px] text-muted-foreground">{timeLabel(r.last_message_at)}</span>
-                    </div>
-                    <Link
-                      to="/messages/$id"
-                      params={{ id: r.id }}
-                      aria-label={`Open conversation with ${r.otherName}`}
-                      className="mt-1 flex items-center justify-between gap-2"
-                    >
-                      <p className={cn("truncate text-xs", r.unread ? "font-medium text-foreground" : "text-muted-foreground")}>
+                      </span>
+                      <span className="tnum shrink-0 text-[11px] text-muted-foreground">
+                        {timeLabel(r.last_message_at)}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 flex items-center justify-between gap-2">
+                      <span
+                        className={cn(
+                          "truncate text-xs",
+                          r.unread > 0 ? "font-medium text-foreground" : "text-muted-foreground",
+                        )}
+                      >
                         {r.preview}
-                      </p>
-                      {r.unread > 0 && (
-                        <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-secondary px-1.5 text-[10px] font-bold text-secondary-foreground">
+                      </span>
+                      {r.unread > 0 ? (
+                        <span className="tnum grid h-5 min-w-5 shrink-0 place-items-center rounded-md bg-secondary px-1.5 text-[10px] font-bold text-secondary-foreground">
                           {r.unread}
                         </span>
-                      )}
-                    </Link>
-                  </div>
-                </div>
-              ))}
-          </div>
+                      ) : null}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         ) : (
-          <section className="rounded-2xl border border-dashed border-border p-8 text-center">
-            <ChatCircleText size={32} className="mx-auto text-secondary" />
+          <section className="mx-4 mt-6 rounded-lg border border-dashed border-border px-6 py-12 text-center md:mx-6">
+            <ChatCircleText size={28} className="mx-auto text-secondary" />
             <h2 className="mt-3 text-base font-semibold">No conversations yet</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Find people on the Network page and tap Message to start chatting.
+            <p className="mx-auto mt-1 max-w-xs text-sm text-muted-foreground">
+              Find people on the Network page and send a message to start.
             </p>
-            <Link to="/feed" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-secondary">
-              <Paperclip size={14} /> Go to Network
+            <Link
+              to="/network"
+              className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-md border border-input px-3 text-sm font-semibold transition-colors hover:bg-muted"
+            >
+              <PaperPlaneTilt size={14} weight="bold" /> Go to Network
             </Link>
           </section>
         )}

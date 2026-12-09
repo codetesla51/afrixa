@@ -35,3 +35,8 @@ dist-ssr
 .env
 .env.*
 !.env.example
+.vercel
+.env*
+
+# User uploads
+public/uploads/

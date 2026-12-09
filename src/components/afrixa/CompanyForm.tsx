@@ -72,7 +72,7 @@ export function CompanyForm({
     >
       <div className="space-y-2">
         <Label>Cover image</Label>
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-muted">
+        <div className="relative overflow-hidden rounded-md border border-border bg-muted">
           {form.cover_url ? (
             <img src={form.cover_url} alt="Company cover" className="h-28 w-full object-cover" />
           ) : (
@@ -97,9 +97,9 @@ export function CompanyForm({
         <Label>Logo</Label>
         <div className="flex items-center gap-3">
           {form.logo_url ? (
-            <img src={form.logo_url} alt="Company logo" className="size-14 rounded-xl border border-border object-cover" />
+            <img src={form.logo_url} alt="Company logo" className="size-14 rounded-sm border border-border object-cover" />
           ) : (
-            <span className="flex size-14 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <span className="flex size-14 items-center justify-center rounded-sm bg-primary/10 text-primary">
               <ImageSquare size={20} />
             </span>
           )}
@@ -143,7 +143,7 @@ export function CompanyForm({
             id="company-industry"
             value={form.industry}
             onChange={(event) => set("industry", event.target.value)}
-            className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm"
+            className="h-10 w-full rounded-sm border border-border bg-background px-3 text-sm"
           >
             <option value="">Select</option>
             {INDUSTRIES.map((item) => (
@@ -159,7 +159,7 @@ export function CompanyForm({
             id="company-size"
             value={form.company_size}
             onChange={(event) => set("company_size", event.target.value)}
-            className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm"
+            className="h-10 w-full rounded-sm border border-border bg-background px-3 text-sm"
           >
             <option value="">Select</option>
             {COMPANY_SIZES.map((item) => (

@@ -13,7 +13,7 @@ import {
 
 export function EscrowBadge() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-secondary/12 px-2 py-0.5 text-[11px] font-semibold text-secondary">
+    <span className="inline-flex items-center gap-1 rounded-sm border border-secondary/30 bg-secondary/8 px-1.5 py-0.5 text-[11px] font-semibold text-secondary">
       <ShieldCheck size={13} weight="fill" /> Escrow Funded
     </span>
   );
@@ -21,7 +21,7 @@ export function EscrowBadge() {
 
 export function SkillChip({ children }: { children: ReactNode }) {
   return (
-    <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+    <span className="rounded-sm border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
       {children}
     </span>
   );
@@ -30,9 +30,9 @@ export function SkillChip({ children }: { children: ReactNode }) {
 export function OpportunityCard({ opportunity }: { opportunity: Opportunity }) {
   const left = timeLeft(opportunity.deadline);
   return (
-    <article className="rounded-2xl border border-border bg-card p-4 shadow-card transition-shadow hover:shadow-lift">
+    <article className="rounded-lg border border-border bg-card p-4 transition-colors hover:border-secondary/50">
       <div className="flex items-start gap-3">
-        <span className="surface-hero flex size-10 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-primary-foreground">
+        <span className="surface-hero flex size-10 shrink-0 items-center justify-center rounded-sm text-xs font-bold text-primary-foreground">
           {initials(opportunity.company)}
         </span>
         <div className="min-w-0 flex-1">
@@ -53,8 +53,8 @@ export function OpportunityCard({ opportunity }: { opportunity: Opportunity }) {
             ) : (
               opportunity.company
             )}
-            {opportunity.work_mode ? ` • ${opportunity.work_mode}` : ""}
-            {opportunity.job_type ? ` • ${opportunity.job_type}` : ""}
+            {opportunity.work_mode ? ` / ${opportunity.work_mode}` : ""}
+            {opportunity.job_type ? ` / ${opportunity.job_type}` : ""}
           </p>
         </div>
         <span className="text-sm font-semibold text-foreground">
@@ -88,7 +88,7 @@ export function GigStatusBar({ status }: { status: string | null | undefined }) 
   return (
     <div className="mt-3">
       <div className="flex items-center justify-between text-[11px] font-medium">
-        <span className={`rounded-full px-2 py-0.5 font-semibold ${meta.tone}`}>{meta.label}</span>
+        <span className={`rounded-sm px-2 py-0.5 font-semibold ${meta.tone}`}>{meta.label}</span>
         <span className="text-muted-foreground">{meta.progress}%</span>
       </div>
       <div
@@ -97,10 +97,10 @@ export function GigStatusBar({ status }: { status: string | null | undefined }) 
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={`Gig status: ${meta.label}`}
-        className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted"
+        className="mt-1.5 h-1.5 w-full overflow-hidden bg-muted"
       >
         <div
-          className={`h-full rounded-full transition-all ${meta.bar}`}
+          className={`h-full transition-all ${meta.bar}`}
           style={{ width: `${meta.progress}%` }}
         />
       </div>
@@ -110,9 +110,9 @@ export function GigStatusBar({ status }: { status: string | null | undefined }) 
 
 export function GigCard({ opportunity }: { opportunity: Opportunity }) {
   return (
-    <article className="overflow-hidden rounded-2xl border border-border bg-card shadow-card transition-shadow hover:shadow-lift">
+    <article className="overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-secondary/50">
       <div className="surface-hero flex h-24 items-end p-3">
-        <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-foreground">
+        <span className="rounded-sm border border-primary-foreground/25 px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">
           {opportunity.category}
         </span>
       </div>
