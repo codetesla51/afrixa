@@ -14,6 +14,7 @@ ENV HOST=0.0.0.0
 COPY --from=build /app/.output ./.output
 COPY pg ./pg
 COPY scripts/migrate.mjs ./migrate.mjs
+COPY scripts/seed.mjs ./seed.mjs
 RUN npm install postgres@3 --omit=dev --no-save
 EXPOSE 3000
 CMD ["node", ".output/server/index.mjs"]
