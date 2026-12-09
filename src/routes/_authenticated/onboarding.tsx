@@ -78,7 +78,10 @@ function OnboardingPage() {
   }
 
   async function finish() {
-    if (!user || !role) return;
+    if (!user || !role) {
+      toast.error("Your session is still loading. Try again in a moment.");
+      return;
+    }
     setBusy(true);
     try {
       await saveOnboarding({
@@ -96,7 +99,9 @@ function OnboardingPage() {
           profile_strength: strength(),
         },
       });
-      refreshProfile();
+      // Wait for the session refetch so the auth guard sees onboarding_complete
+      // before we navigate away, otherwise it bounces straight back here.
+      await refreshProfile();
       toast.success("Profile ready. Welcome to Afrixa!");
       navigate({ to: "/home" });
     } catch (error) {

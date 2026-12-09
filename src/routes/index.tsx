@@ -411,23 +411,29 @@ function LandingPage() {
           </div>
         </section>
 
-        {/* Discipline ticker */}
-        <div className="ticker relative overflow-hidden border-b border-border bg-muted/50 py-2.5">
-          <div className="ticker-track">
-            {[0, 1].map((copy) => (
-              <div key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center">
-                {DISCIPLINES.map((item) => (
-                  <span
-                    key={`${copy}-${item}`}
-                    className="flex items-center gap-6 whitespace-nowrap pl-6 text-xs text-muted-foreground"
-                  >
-                    {item}
-                    <span aria-hidden className="size-1 rounded-full bg-gold" />
-                  </span>
-                ))}
-              </div>
+        {/* Discipline slider */}
+        <div className="relative border-b border-border bg-muted/50">
+          <div
+            aria-label="Browse roles on Afrixa"
+            role="list"
+            tabIndex={0}
+            className="no-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 py-3 md:px-8"
+          >
+            {DISCIPLINES.map((item) => (
+              <span
+                key={item}
+                role="listitem"
+                className="flex shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground/80"
+              >
+                <span aria-hidden className="size-1.5 rounded-full bg-gold" />
+                {item}
+              </span>
             ))}
           </div>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-muted/90 to-transparent md:w-16"
+          />
         </div>
 
         {/* Numbers */}

@@ -12,7 +12,7 @@ type AuthValue = {
   loading: boolean;
   profile: Profile | null;
   profileLoading: boolean;
-  refreshProfile: () => void;
+  refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -35,8 +35,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading: isLoading,
     profile,
     profileLoading: isLoading,
-    refreshProfile: () => {
-      void queryClient.invalidateQueries({ queryKey: ["auth-session"] });
+    refreshProfile: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["auth-session"] });
     },
     signOut: async () => {
       await signOutFn();
