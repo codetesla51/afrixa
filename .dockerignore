@@ -1,0 +1,7 @@
+node_modules
+.output
+.git
+.vercel
+public/uploads
+public/screenshots
+*.log
