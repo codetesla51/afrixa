@@ -119,7 +119,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function OverflowProbe() {
   useEffect(() => {
-    if (!new URLSearchParams(window.location.search).has("debugOverflow")) return;
+    if (
+      !new URLSearchParams(window.location.search).has("debugOverflow") &&
+      !window.location.hash.includes("debugOverflow")
+    )
+      return;
     const width = document.documentElement.clientWidth;
     const offenders = Array.from(document.querySelectorAll<HTMLElement>("*"))
       .map((el) => ({ el, rect: el.getBoundingClientRect() }))
