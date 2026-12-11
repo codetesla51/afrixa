@@ -45,12 +45,12 @@ export function PersonCard({ person }: { person: PersonSuggestion }) {
     person.connection === "connected" ? "Connected" : person.connection === "pending" ? "Pending" : "Connect";
 
   return (
-    <div className="rounded-md border border-border bg-card p-3">
+    <div className="rounded-2xl border border-border bg-card p-3 shadow-sm">
       <div className="flex items-center gap-3">
         <Link
           to="/talent/$id"
           params={{ id: person.id }}
-          className="flex size-12 shrink-0 items-center justify-center overflow-hidden bg-muted text-sm font-semibold text-muted-foreground"
+          className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-sm font-semibold text-muted-foreground"
         >
           {person.avatar_url ? (
             <img src={person.avatar_url} alt="" className="size-full object-cover" />
@@ -67,7 +67,7 @@ export function PersonCard({ person }: { person: PersonSuggestion }) {
           </p>
           <p className="truncate text-xs text-muted-foreground">
             {person.headline ?? person.primary_skill ?? "Afrixa member"}
-            {person.country ? ` / ${person.country}` : ""}
+            {person.country ? ` · ${person.country}` : ""}
           </p>
         </div>
       </div>

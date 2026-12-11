@@ -9,17 +9,18 @@ import { AppShell, ScreenHeader } from "@/components/afrixa/AppShell";
 import { useAuth } from "@/hooks/useAuth";
 import { ASSESSMENT_QUESTIONS, levelForScore } from "@/lib/afrixa";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/assessment")({
   head: () => ({
     meta: [
-      { title: "Skills assessment - Afrixa" },
+      { title: "Skills assessment — Afrixa" },
       {
         name: "description",
         content: "Complete an Afrixa skills assessment and save a verified score to your talent profile.",
       },
-      { property: "og:title", content: "Skills assessment - Afrixa" },
+      { property: "og:title", content: "Skills assessment — Afrixa" },
       {
         property: "og:description",
         content: "Earn a skills badge for your Afrixa profile through a short assessment.",
@@ -38,15 +39,13 @@ function AssessmentPage() {
   const [savedScore, setSavedScore] = useState<number | null>(null);
 
   const answered = Object.keys(answers).length;
-  const total = ASSESSMENT_QUESTIONS.length;
-  const complete = answered === total;
+  const complete = answered === ASSESSMENT_QUESTIONS.length;
   const score = Math.round(
     (ASSESSMENT_QUESTIONS.filter((question, index) => answers[index] === question.answer).length /
-      total) *
+      ASSESSMENT_QUESTIONS.length) *
       100,
   );
   const visibleScore = savedScore ?? score;
-  const progressPct = (answered / total) * 100;
 
   const save = useMutation({
     mutationFn: async () => {
@@ -70,136 +69,58 @@ function AssessmentPage() {
 
   return (
     <AppShell>
-      <ScreenHeader title="Skills assessment" subtitle={profile?.primary_skill ?? "General skills"} back />
-      <main className="mx-auto w-full max-w-3xl px-4 py-5 md:px-8 md:py-8">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
-          <div className="space-y-6">
-            <section className="rounded-lg border border-border bg-card px-5 py-4">
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-foreground">Progress</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Answer each question. Your score is saved to your profile when you submit.
-                  </p>
-                </div>
-                <p className="tnum shrink-0 text-sm font-medium text-foreground">
-                  {answered} / {total}
-                </p>
-              </div>
-              <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
-                <div
-                  className="h-full bg-secondary transition-[width] duration-200"
-                  style={{ width: `${progressPct}%` }}
-                />
-              </div>
-            </section>
-
-            {savedScore !== null ? (
-              <section className="rounded-lg border border-secondary/30 bg-secondary/5 p-5">
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md bg-secondary/10 text-secondary">
-                    <CheckCircle size={18} weight="fill" />
-                  </span>
-                  <div>
-                    <h2 className="text-base font-semibold tracking-tight text-foreground">Assessment saved</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      <span className="font-medium text-foreground">{levelForScore(visibleScore)}</span>{" "}
-                      <span className="text-border">/</span>{" "}
-                      <span className="tnum">{visibleScore}%</span>
-                    </p>
-                  </div>
-                </div>
-              </section>
-            ) : null}
-
-            <section className="rounded-lg border border-border bg-card">
-              <div className="border-b border-border px-5 py-4">
-                <h2 className="text-base font-semibold tracking-tight text-foreground">Questions</h2>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  Choose the best answer for each question.
-                </p>
-              </div>
-              <div className="divide-y divide-border">
-                {ASSESSMENT_QUESTIONS.map((question, index) => {
-                  const selected = answers[index];
-                  return (
-                    <article key={question.question} className="px-5 py-5">
-                      <div className="flex gap-3">
-                        <span className="tnum mt-0.5 w-5 shrink-0 text-sm text-muted-foreground">{index + 1}</span>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="text-sm font-medium leading-relaxed text-foreground">{question.question}</h3>
-                          <div className="mt-3 space-y-2">
-                            {question.options.map((option, optionIndex) => {
-                              const isSelected = selected === optionIndex;
-                              return (
-                                <button
-                                  key={option}
-                                  type="button"
-                                  onClick={() => setAnswers((current) => ({ ...current, [index]: optionIndex }))}
-                                  className={cn(
-                                    "flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left text-sm transition-colors",
-                                    isSelected
-                                      ? "border-secondary/40 bg-secondary/5 text-foreground"
-                                      : "border-border bg-background text-foreground hover:bg-muted/30",
-                                  )}
-                                >
-                                  <span
-                                    className={cn(
-                                      "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border",
-                                      isSelected ? "border-secondary bg-secondary" : "border-input bg-card",
-                                    )}
-                                    aria-hidden
-                                  >
-                                    {isSelected ? <span className="size-1.5 rounded-full bg-secondary-foreground" /> : null}
-                                  </span>
-                                  <span className="min-w-0 leading-relaxed">{option}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-              <div className="flex flex-col gap-3 border-t border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm text-muted-foreground">
-                  {complete ? "All questions answered." : `${total - answered} question${total - answered === 1 ? "" : "s"} remaining.`}
-                </p>
-                <Button className="h-11 rounded-md px-5" disabled={!complete || save.isPending} onClick={() => save.mutate()}>
-                  {save.isPending ? "Saving…" : "Submit assessment"}
-                </Button>
-              </div>
-            </section>
-          </div>
-
-          <aside className="space-y-4">
-            <div className="rounded-lg border border-border bg-card p-5">
-              <div className="flex items-start gap-3">
-                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-foreground">
-                  <Trophy size={18} />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-sm font-semibold text-foreground">What this does</h2>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    A completed assessment adds a visible skill level and score to your profile. It helps clients understand your baseline quickly.
-                  </p>
-                </div>
-              </div>
-              <div className="mt-4 border-t border-border pt-4 text-sm text-muted-foreground">
-                <div className="flex items-center justify-between gap-3">
-                  <span>Questions</span>
-                  <span className="tnum text-foreground">{total}</span>
-                </div>
-                <div className="mt-2 flex items-center justify-between gap-3">
-                  <span>Answered</span>
-                  <span className="tnum text-foreground">{answered}</span>
-                </div>
-              </div>
+      <ScreenHeader title="Assessment" subtitle={profile?.primary_skill ?? "General skills"} back />
+      <main className="space-y-5 px-4">
+        <section className="surface-hero rounded-2xl p-5 text-primary-foreground shadow-lift">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-xs text-primary-foreground/70">Progress</p>
+              <p className="mt-1 text-2xl font-bold">
+                {answered}/{ASSESSMENT_QUESTIONS.length} answered
+              </p>
             </div>
-          </aside>
-        </div>
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-white/15">
+              <Trophy size={24} weight="bold" />
+            </span>
+          </div>
+          <Progress value={(answered / ASSESSMENT_QUESTIONS.length) * 100} className="mt-5 h-2" />
+        </section>
+
+        {savedScore !== null ? (
+          <section className="rounded-2xl border border-border bg-card p-5 text-center shadow-card">
+            <CheckCircle size={34} weight="fill" className="mx-auto text-secondary" />
+            <h2 className="mt-3 text-lg font-bold">{levelForScore(visibleScore)}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Score saved: {visibleScore}%</p>
+          </section>
+        ) : null}
+
+        <section className="space-y-4">
+          {ASSESSMENT_QUESTIONS.map((question, index) => (
+            <article key={question.question} className="rounded-2xl border border-border bg-card p-4 shadow-card">
+              <h2 className="text-sm font-semibold leading-snug">{index + 1}. {question.question}</h2>
+              <div className="mt-3 space-y-2">
+                {question.options.map((option, optionIndex) => (
+                  <Button
+                    key={option}
+                    type="button"
+                    variant="outline"
+                    className={cn(
+                      "h-auto min-h-11 w-full justify-start whitespace-normal bg-background px-3 py-2 text-left text-sm",
+                      answers[index] === optionIndex && "border-secondary bg-secondary/10 text-secondary",
+                    )}
+                    onClick={() => setAnswers((current) => ({ ...current, [index]: optionIndex }))}
+                  >
+                    {option}
+                  </Button>
+                ))}
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <Button className="h-12 w-full" disabled={!complete || save.isPending} onClick={() => save.mutate()}>
+          {save.isPending ? "Saving…" : "Submit assessment"}
+        </Button>
       </main>
     </AppShell>
   );

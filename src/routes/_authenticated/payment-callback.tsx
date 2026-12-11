@@ -20,9 +20,9 @@ export const Route = createFileRoute("/_authenticated/payment-callback")({
   validateSearch: (search) => searchSchema.parse(search),
   head: () => ({
     meta: [
-      { title: "Payment status - Afrixa" },
+      { title: "Payment status — Afrixa" },
       { name: "description", content: "Confirming your Afrixa escrow payment with the payment gateway." },
-      { property: "og:title", content: "Payment status - Afrixa" },
+      { property: "og:title", content: "Payment status — Afrixa" },
       { property: "og:description", content: "Afrixa confirms every escrow payment directly with the gateway." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -54,7 +54,7 @@ function PaymentCallbackPage() {
     <AppShell>
       <ScreenHeader title="Payment" subtitle="Gateway confirmation" />
       <main className="px-4">
-        <section className="rounded-md border border-border bg-card p-6 text-center">
+        <section className="rounded-2xl border border-border bg-card p-6 text-center shadow-card">
           {!reference ? (
             <>
               <WarningCircle size={40} className="mx-auto text-destructive" />

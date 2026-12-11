@@ -26,13 +26,13 @@ import { listClientProposals } from "@/lib/hiring.functions";
 export const Route = createFileRoute("/_authenticated/contracts")({
   head: () => ({
     meta: [
-      { title: "Contracts & milestones - Afrixa" },
+      { title: "Contracts & milestones — Afrixa" },
       {
         name: "description",
         content:
           "Track funded milestones on every Afrixa contract: fund a step, start work, submit deliverables and approve to release payment.",
       },
-      { property: "og:title", content: "Contracts & milestones - Afrixa" },
+      { property: "og:title", content: "Contracts & milestones — Afrixa" },
       {
         property: "og:description",
         content: "Fund milestones, submit work and approve payments on your Afrixa contracts.",
@@ -75,7 +75,7 @@ function ContractsPage() {
     mutationFn: (input: { proposalId: string; title: string }) => create({ data: input }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contracts"] });
-      toast.success("Contract created - add your milestones");
+      toast.success("Contract created — add your milestones");
     },
     onError: (error: Error) => toast.error(error.message),
   });
@@ -110,20 +110,6 @@ function ContractsPage() {
     (proposal) => proposal.status === "accepted" && !contractedProposals.has(proposal.id),
   );
 
-  const totals = contracts.reduce(
-    (acc, contract) => {
-      const planned = contract.milestones
-        .filter((m) => m.status !== "cancelled")
-        .reduce((sum, m) => sum + m.amount, 0);
-      acc.planned += planned;
-      acc.funded += contract.funded_total;
-      acc.paid += contract.paid_total;
-      return acc;
-    },
-    { planned: 0, funded: 0, paid: 0 },
-  );
-  const currency = contracts[0]?.currency ?? "USD";
-
   return (
     <AppShell>
       <ScreenHeader
@@ -134,83 +120,58 @@ function ContractsPage() {
           <Link
             to="/wallet"
             aria-label="Wallet"
-            className="grid size-9 place-items-center rounded-md border border-border bg-card"
+            className="flex size-9 items-center justify-center rounded-full border border-border bg-card"
           >
             <Wallet size={18} />
           </Link>
         }
       />
 
-      <main className="mx-auto w-full max-w-[900px] px-4 pb-10 md:px-8">
-        {contracts.length > 0 ? (
-          <section
-            aria-label="Contract totals"
-            className="grid grid-cols-3 divide-x divide-border border-b border-border pb-4"
-          >
-            {[
-              { label: "Planned", value: totals.planned },
-              { label: "In escrow", value: totals.funded },
-              { label: "Paid out", value: totals.paid },
-            ].map((item) => (
-              <div key={item.label} className="px-3 py-3 first:pl-0 last:pr-0">
-                <p className="text-[11px] text-muted-foreground">{item.label}</p>
-                <p className="tnum mt-1 truncate text-base font-medium md:text-xl">
-                  {money(item.value, currency)}
-                </p>
+      <div className="space-y-4 px-4 pb-6">
+        {hireable.length > 0 ? (
+          <section className="space-y-2 rounded-2xl border border-border bg-card p-4">
+            <h2 className="text-sm font-semibold">Ready for a contract</h2>
+            <p className="text-xs text-muted-foreground">
+              You accepted these freelancers — set up a contract to plan milestones.
+            </p>
+            {hireable.map((proposal) => (
+              <div
+                key={proposal.id}
+                className="flex items-center justify-between gap-3 rounded-xl border border-border p-3"
+              >
+                <div className="min-w-0">
+                  <Link
+                    to="/talent/$id"
+                    params={{ id: proposal.talent_id }}
+                    className="block truncate text-sm font-semibold hover:underline"
+                  >
+                    {proposal.talent_name}
+                  </Link>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {proposal.opportunity_title}
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  disabled={startContract.isPending}
+                  onClick={() =>
+                    startContract.mutate({
+                      proposalId: proposal.id,
+                      title: proposal.opportunity_title,
+                    })
+                  }
+                >
+                  Create
+                </Button>
               </div>
             ))}
-          </section>
-        ) : null}
-
-        <div className="space-y-4 pt-4">
-        {hireable.length > 0 ? (
-          <section className="overflow-hidden rounded-lg border border-secondary/30 bg-secondary/5">
-            <div className="border-b border-secondary/20 px-4 py-3">
-              <h2 className="text-sm font-semibold">Ready for a contract</h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                You accepted these freelancers. Set up a contract to plan milestones.
-              </p>
-            </div>
-            <ul className="divide-y divide-border">
-              {hireable.map((proposal) => (
-                <li
-                  key={proposal.id}
-                  className="flex items-center justify-between gap-3 bg-card px-4 py-3"
-                >
-                  <div className="min-w-0">
-                    <Link
-                      to="/talent/$id"
-                      params={{ id: proposal.talent_id }}
-                      className="block truncate text-sm font-semibold hover:underline"
-                    >
-                      {proposal.talent_name}
-                    </Link>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {proposal.opportunity_title}
-                    </p>
-                  </div>
-                  <Button
-                    size="sm"
-                    disabled={startContract.isPending}
-                    onClick={() =>
-                      startContract.mutate({
-                        proposalId: proposal.id,
-                        title: proposal.opportunity_title,
-                      })
-                    }
-                  >
-                    Create
-                  </Button>
-                </li>
-              ))}
-            </ul>
           </section>
         ) : null}
 
         {isLoading ? (
           <p className="py-10 text-center text-sm text-muted-foreground">Loading contracts…</p>
         ) : contracts.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border px-6 py-12 text-center">
+          <div className="rounded-2xl border border-dashed border-border p-8 text-center">
             <p className="text-sm font-semibold">No contracts yet</p>
             <p className="mt-1 text-xs text-muted-foreground">
               {isClient
@@ -227,76 +188,64 @@ function ContractsPage() {
             return (
               <article
                 key={contract.id}
-                className="overflow-hidden rounded-lg border border-border bg-card"
+                className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm"
               >
-                <header className="border-b border-border px-4 py-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h2 className="truncate text-base font-semibold">{contract.title}</h2>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        {contract.role === "client" ? "Freelancer" : "Client"} /{" "}
-                        <Link
-                          to="/talent/$id"
-                          params={{ id: contract.role === "client" ? contract.talent_id : contract.client_id }}
-                          className="font-medium text-foreground underline-offset-2 hover:underline"
-                        >
-                          {contract.counterparty_name}
-                        </Link>
-                      </p>
-                    </div>
-                    <span className="shrink-0 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium capitalize text-muted-foreground">
+                <header className="space-y-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="text-sm font-semibold">{contract.title}</h2>
+                    <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium capitalize text-muted-foreground">
                       {contract.status}
                     </span>
                   </div>
-
-                  <div className="mt-3">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <p className="tnum text-xs text-muted-foreground">
-                        {money(contract.paid_total, contract.currency)} paid of{" "}
-                        {money(total, contract.currency)}
-                      </p>
-                      <span className="tnum text-[11px] font-medium">{progress}%</span>
-                    </div>
-                    <Progress value={progress} className="mt-1.5 h-1.5 rounded-full bg-muted" />
-                    <p className="mt-1.5 text-[11px] text-muted-foreground">
-                      {money(contract.funded_total, contract.currency)} held in escrow
+                  <p className="text-xs text-muted-foreground">
+                    {contract.role === "client" ? "Freelancer" : "Client"}:{" "}
+                    <Link
+                      to="/talent/$id"
+                      params={{ id: contract.role === "client" ? contract.talent_id : contract.client_id }}
+                      className="font-medium text-foreground underline-offset-2 hover:underline"
+                    >
+                      {contract.counterparty_name}
+                    </Link>
+                  </p>
+                  <div className="pt-1">
+                    <Progress value={progress} className="h-1.5" />
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      {money(contract.paid_total, contract.currency)} paid ·{" "}
+                      {money(contract.funded_total, contract.currency)} in escrow ·{" "}
+                      {money(total, contract.currency)} planned
                     </p>
                   </div>
                 </header>
 
-                <div className="px-4">
+                <div className="space-y-2">
                   {contract.milestones.length === 0 ? (
-                    <p className="py-6 text-center text-xs text-muted-foreground">
+                    <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
                       No milestones yet.
                     </p>
                   ) : (
-                    <div className="divide-y divide-border">
-                      {contract.milestones.map((milestone) => (
-                        <MilestoneRow
-                          key={milestone.id}
-                          milestone={milestone}
-                          role={contract.role}
-                        />
-                      ))}
-                    </div>
+                    contract.milestones.map((milestone) => (
+                      <MilestoneRow
+                        key={milestone.id}
+                        milestone={milestone}
+                        role={contract.role}
+                      />
+                    ))
                   )}
                 </div>
 
                 {contract.role === "client" && contract.status === "active" ? (
-                  <div className="border-t border-border px-4 py-3">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full"
-                      onClick={() => setMilestoneFor(contract.id)}
-                    >
-                      <Plus size={16} /> Add milestone
-                    </Button>
-                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => setMilestoneFor(contract.id)}
+                  >
+                    <Plus size={16} /> Add milestone
+                  </Button>
                 ) : null}
 
                 {contract.status === "completed" ? (
-                  <p className="flex items-center gap-1.5 border-t border-border px-4 py-3 text-xs font-medium text-secondary">
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-secondary">
                     <CheckCircle size={14} weight="fill" /> All milestones approved and paid
                   </p>
                 ) : null}
@@ -304,8 +253,7 @@ function ContractsPage() {
             );
           })
         )}
-        </div>
-      </main>
+      </div>
 
       <Dialog
         open={Boolean(milestoneFor)}

@@ -1,33 +1,38 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
+  ArrowRight,
   BookOpen,
   Briefcase,
   Buildings,
-  CheckSquare,
+  ChatCircleDots,
   FileText,
   Lightning,
+  MagnifyingGlass,
   ShieldCheck,
-  Square,
-  UserCircle,
   UsersThree,
   Wallet,
 } from "@phosphor-icons/react";
-import type { ComponentType } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 
+import logoImg from "@/assets/afrixa-wordmark.png";
+import opportunityBanner from "@/assets/home-opportunity-banner.jpg";
+import networkBanner from "@/assets/home-network-banner.jpg";
+import walletBanner from "@/assets/home-wallet-banner.jpg";
+import { listFeedOpportunities } from "@/lib/opportunities.functions";
 import { useAuth } from "@/hooks/useAuth";
-import { AppShell, ScreenHeader } from "@/components/afrixa/AppShell";
+import { AppShell } from "@/components/afrixa/AppShell";
+import { NotificationBell } from "@/components/afrixa/NotificationBell";
 import { OpportunityCard } from "@/components/afrixa/OpportunityCard";
-import { initials, OPPORTUNITY_STATS } from "@/lib/afrixa";
+import { initials, type Opportunity } from "@/lib/afrixa";
 import { PostCard } from "@/components/afrixa/PostCard";
 import { PostComposer } from "@/components/afrixa/PostComposer";
 import { fetchFeed } from "@/lib/social.data";
-import { listFeedOpportunities } from "@/lib/opportunities.functions";
 
 export const Route = createFileRoute("/_authenticated/home")({
   head: () => ({
     meta: [
-      { title: "Your Afrixa feed - matched opportunities" },
+      { title: "Your Afrixa feed — matched opportunities" },
       {
         name: "description",
         content: "See jobs, gigs and freelance projects matched to your skills.",
@@ -57,12 +62,12 @@ type QuickLink = {
     | "/gigs"
     | "/contracts"
     | "/wallet";
-  Icon: ComponentType<{ size?: number; weight?: "regular" | "fill" | "bold"; className?: string }>;
+  Icon: ComponentType<{ size?: number; weight?: "regular" | "fill" | "bold" }>;
 };
 
 const TALENT_LINKS: QuickLink[] = [
-  { label: "Find jobs", to: "/explore", Icon: Briefcase },
-  { label: "Gigs", to: "/gigs", Icon: Lightning },
+  { label: "Jobs", to: "/explore", Icon: Briefcase },
+  { label: "Gigs", to: "/explore", Icon: Lightning },
   { label: "Applications", to: "/applications", Icon: FileText },
   { label: "Learn", to: "/assessment", Icon: BookOpen },
   { label: "Companies", to: "/companies", Icon: Buildings },
@@ -75,8 +80,27 @@ const CLIENT_LINKS: QuickLink[] = [
   { label: "Find talent", to: "/talent", Icon: UsersThree },
   { label: "Contracts", to: "/contracts", Icon: Briefcase },
   { label: "Companies", to: "/companies", Icon: Buildings },
-  { label: "Network", to: "/feed", Icon: UsersThree },
+  { label: "Network", to: "/feed", Icon: ChatCircleDots },
 ];
+
+const PROMOTIONS = [
+  {
+    eyebrow: "YOUR NEXT MOVE",
+    title: "Opportunity is calling",
+    copy: "Discover work that matches your talent and ambition.",
+    action: "Explore now",
+    to: "/explore" as const,
+    image: opportunityBanner,
+  },
+  {
+    eyebrow: "GROW TOGETHER",
+    title: "Meet your network",
+    copy: "Connect, share your progress and build meaningful relationships.",
+    action: "Join the conversation",
+    to: "/feed" as const,
+    image: networkBanner,
+  },
+] as const;
 
 function greeting() {
   const hour = new Date().getHours();
@@ -85,14 +109,18 @@ function greeting() {
   return "Good evening";
 }
 
-function money(value: number, currency: string) {
-  const amount = new Intl.NumberFormat("en", { maximumFractionDigits: 0 }).format(value);
-  return `${currency} ${amount}`;
-}
-
 function HomePage() {
   const { profile, user } = useAuth();
+  const [promotion, setPromotion] = useState(0);
   const isClient = profile?.role === "client";
+
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => setPromotion((current) => (current + 1) % PROMOTIONS.length),
+      6500,
+    );
+    return () => window.clearInterval(timer);
+  }, []);
 
   const { data: opportunities = [], isLoading } = useQuery({
     queryKey: ["opportunities", "feed"],
@@ -103,349 +131,223 @@ function HomePage() {
     queryFn: () => fetchFeed({ data: { userId: user?.id } }),
   });
 
-  const featured = opportunities.filter((item) => item.status === "open").slice(0, 4);
-  const categoryRows = [
-    { key: "job", label: "Jobs" },
-    { key: "gig", label: "Gigs" },
-    { key: "freelance", label: "Freelance" },
-    { key: "internship", label: "Internships" },
-    { key: "grant", label: "Grants" },
-  ].map((row) => ({
-    ...row,
-    count: opportunities.filter((item) => item.category === row.key).length,
-  }));
-  const categoryMax = Math.max(1, ...categoryRows.map((row) => row.count));
+  const featured = opportunities.filter((item) => item.status === "open").slice(0, 5);
   const firstName = profile?.full_name?.trim().split(/\s+/)[0] ?? "there";
   const quickLinks = isClient ? CLIENT_LINKS : TALENT_LINKS;
-  const strength = Math.min(100, Math.max(0, profile?.profile_strength ?? 20));
-  const currency = profile?.wallet_currency ?? "USD";
-
-  const actions = [
-    {
-      label: "Add a headline",
-      hint: "Tell people what you do in one line.",
-      done: Boolean(profile?.headline),
-      to: "/profile" as const,
-    },
-    {
-      label: "Set a primary skill",
-      hint: "Used to match work to you.",
-      done: Boolean(profile?.primary_skill),
-      to: "/profile" as const,
-    },
-    {
-      label: "Verify your identity",
-      hint: "Unlocks higher paying work.",
-      done: Boolean(profile?.verified),
-      to: "/verify" as const,
-    },
-  ];
-  const openActions = actions.filter((item) => !item.done).length;
+  const activePromotion = PROMOTIONS[promotion];
+  if (!activePromotion) return null;
 
   return (
-    <AppShell>
-      <ScreenHeader
-        title={`${greeting()}, ${firstName}`}
-        subtitle={isClient ? "Your hiring workspace this week." : "Your work this week."}
-      />
-
-      <main>
-        {/* Personal numbers */}
-        <section aria-label="Your account" className="grid grid-cols-2 border-b border-border md:grid-cols-4">
-          <div className="border-b border-r border-border px-4 py-4 transition-colors hover:bg-muted/50 md:border-b-0 md:px-6">
-            <p className="text-[11px] text-muted-foreground">Wallet balance</p>
-            <p className="tnum mt-1 text-lg font-medium md:text-xl">
-              {money(profile?.wallet_balance ?? 0, currency)}
-            </p>
-            <Link to="/wallet" className="mt-1 inline-block text-[11px] font-medium text-secondary hover:underline">
-              Open wallet
+    <AppShell className="bg-card">
+      <header className="px-5 pb-3 pt-5 md:px-8 md:pt-8">
+        <div className="flex items-center justify-between gap-4">
+          <span className="inline-flex rounded-xl bg-white px-2 py-1 shadow-sm">
+            <img
+              src={logoImg}
+              alt="Afrixa"
+              width={430}
+              height={143}
+              className="h-12 w-auto object-contain"
+            />
+          </span>
+          <div className="flex items-center gap-2">
+            <NotificationBell tone="light" />
+            <Link
+              to="/profile"
+              aria-label="Open profile"
+              className="flex size-10 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground ring-4 ring-muted"
+            >
+              {initials(profile?.full_name)}
             </Link>
           </div>
-          <div className="border-b border-border px-4 py-4 transition-colors hover:bg-muted/50 md:border-b-0 md:border-r md:px-6">
-            <p className="text-[11px] text-muted-foreground">
-              {isClient ? "Paid to talent" : "Total earned"}
-            </p>
-            <p className="tnum mt-1 text-lg font-medium md:text-xl">
-              {money(profile?.total_earned ?? 0, currency)}
-            </p>
-            <p className="mt-1 text-[11px] text-muted-foreground">Lifetime, released from escrow</p>
-          </div>
-          <div className="border-r border-border px-4 py-4 transition-colors hover:bg-muted/50 md:px-6">
-            <p className="text-[11px] text-muted-foreground">Profile strength</p>
-            <p className="tnum mt-1 text-lg font-medium md:text-xl">{strength}%</p>
-            <div className="mt-2 h-1 w-full bg-muted">
-              <div className="h-full bg-secondary" style={{ width: `${strength}%` }} />
-            </div>
-          </div>
-          <div className="px-4 py-4 transition-colors hover:bg-muted/50 md:px-6">
-            <p className="text-[11px] text-muted-foreground">Verification</p>
-            <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold">
-              <ShieldCheck
-                size={17}
-                weight={profile?.verified ? "fill" : "regular"}
-                className={profile?.verified ? "text-secondary" : "text-muted-foreground"}
-              />
-              {profile?.verified ? "Verified" : "Not verified"}
-            </p>
-            {!profile?.verified ? (
-              <Link to="/verify" className="mt-1 inline-block text-[11px] font-medium text-secondary hover:underline">
-                Start check
+        </div>
+        <p className="mt-0.5 text-[10px] font-medium text-muted-foreground">
+          Connect. Discover. Work. Grow. Earn.
+        </p>
+      </header>
+
+      <main className="space-y-8 px-5 pb-3 md:space-y-10 md:px-8 md:pb-8">
+        <section>
+          <p className="text-sm font-semibold text-secondary">{greeting()},</p>
+          <h1 className="text-2xl font-bold text-primary">{firstName} 👋</h1>
+
+          {!isClient ? (
+            <Link
+              to="/explore"
+              className="mt-4 flex h-12 items-center gap-3 rounded-2xl bg-muted px-4 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <MagnifyingGlass size={20} />
+              Search jobs, gigs and opportunities…
+            </Link>
+          ) : null}
+
+          <div className="relative mt-5 h-48 overflow-hidden rounded-3xl bg-primary shadow-lift md:h-64">
+            <img
+              key={activePromotion.image}
+              src={activePromotion.image}
+              alt=""
+              width={1408}
+              height={704}
+              className="absolute inset-0 size-full object-cover motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary/90 to-transparent" />
+            <div className="relative flex h-full max-w-[72%] flex-col items-start justify-center p-5 text-primary-foreground md:max-w-[55%] md:p-8">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
+                {activePromotion.eyebrow}
+              </p>
+              <h2 className="mt-1 text-2xl font-bold leading-tight md:text-3xl">
+                {activePromotion.title}
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-primary-foreground/75">
+                {activePromotion.copy}
+              </p>
+              <Link
+                to={isClient && activePromotion.to === "/explore" ? "/talent" : activePromotion.to}
+                className="mt-4 inline-flex h-9 items-center gap-2 rounded-full bg-secondary px-4 text-xs font-bold text-secondary-foreground"
+              >
+                {isClient && activePromotion.to === "/explore"
+                  ? "Find talent"
+                  : activePromotion.action}
+                <ArrowRight size={14} weight="bold" />
               </Link>
-            ) : null}
+            </div>
+            <div className="absolute bottom-3 right-4 flex gap-1.5">
+              {PROMOTIONS.map((item, index) => (
+                <button
+                  key={item.title}
+                  type="button"
+                  aria-label={`Show promotion ${index + 1}`}
+                  onClick={() => setPromotion(index)}
+                  className={`h-1.5 rounded-full transition-all ${index === promotion ? "w-5 bg-primary-foreground" : "w-1.5 bg-primary-foreground/40"}`}
+                />
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* Quick links */}
         <nav
           aria-label="Quick links"
-          className="grid grid-cols-3 gap-2 border-b border-border bg-muted/30 px-4 py-3 md:grid-cols-6 md:px-6"
+          className="grid grid-cols-3 gap-x-3 gap-y-5 md:grid-cols-6 md:gap-5"
         >
           {quickLinks.map(({ label, to, Icon }) => (
             <Link
               key={label}
               to={to}
-              className="group flex flex-col gap-2 rounded-lg border border-border bg-card px-3 py-3 text-xs font-medium transition-colors hover:border-secondary/40 hover:bg-muted/60"
+              className="group flex min-w-0 flex-col items-center gap-2 text-center"
             >
-              <Icon
-                size={18}
-                weight="regular"
-                className="text-secondary transition-transform group-hover:-translate-y-0.5"
-              />
-              <span className="truncate">{label}</span>
+              <span className="flex size-14 items-center justify-center rounded-2xl border border-border bg-muted text-primary shadow-card transition-transform group-hover:-translate-y-0.5">
+                <Icon size={25} weight="bold" />
+              </span>
+              <span className="w-full text-xs font-semibold text-foreground">{label}</span>
             </Link>
           ))}
         </nav>
 
-        <div className="grid min-w-0 md:grid-cols-[minmax(0,1fr)_320px] md:divide-x md:divide-border">
-          <div className="min-w-0">
-            {!isClient ? (
-              <section className="border-b border-border">
-                <div className="flex items-baseline justify-between gap-3 px-4 py-4 md:px-6">
-                  <h2 className="text-base font-semibold">Open work for you</h2>
-                  <Link to="/explore" className="text-xs font-medium text-secondary hover:underline">
-                    See all
-                  </Link>
-                </div>
-                <div className="border-t border-border bg-card">
-                  {isLoading ? (
-                    <p className="px-4 py-6 text-sm text-muted-foreground md:px-6">
-                      Loading opportunities…
-                    </p>
-                  ) : featured.length ? (
-                    <div className="divide-y divide-border">
-                      {featured.map((item) => (
-                        <Link
-                          key={item.id}
-                          to="/jobs/$id"
-                          params={{ id: item.id }}
-                          className="flex items-start justify-between gap-4 px-4 py-4 transition-colors hover:bg-muted md:px-6"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold">{item.title}</p>
-                            <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                              {[item.company, item.country ?? "Remote", item.job_type]
-                                .filter(Boolean)
-                                .join(" / ")}
-                            </p>
-                          </div>
-                          <div className="shrink-0 text-right">
-                            <p className="tnum text-xs font-medium">
-                              {item.currency} {item.budget_min ?? item.price_from ?? "-"}
-                            </p>
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">
-                              {item.escrow_funded ? "Escrow funded" : "Open"}
-                            </p>
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="px-4 py-6 text-sm text-muted-foreground md:px-6">
-                      New roles are on the way. Check the full board.
-                    </p>
-                  )}
-                </div>
-              </section>
-            ) : (
-              <section className="border-b border-border">
-                <div className="flex items-baseline justify-between gap-3 px-4 py-4 md:px-6">
-                  <h2 className="text-base font-semibold">Hiring workspace</h2>
-                  <Link to="/proposals" className="text-xs font-medium text-secondary hover:underline">
-                    Open proposals
-                  </Link>
-                </div>
-                <div className="grid border-t border-border sm:grid-cols-2 sm:divide-x sm:divide-border">
-                  <Link to="/proposals" className="flex flex-col gap-2 border-b border-border px-4 py-5 transition-colors hover:bg-muted sm:border-b-0 md:px-6">
-                    <FileText size={20} className="text-secondary" />
-                    <span className="text-sm font-semibold">Review proposals</span>
-                    <span className="text-xs leading-relaxed text-muted-foreground">
-                      Compare applicants and hire the right person.
-                    </span>
-                  </Link>
-                  <Link to="/contracts" className="flex flex-col gap-2 px-4 py-5 transition-colors hover:bg-muted md:px-6">
-                    <ShieldCheck size={20} className="text-secondary" />
-                    <span className="text-sm font-semibold">Fund milestones</span>
-                    <span className="text-xs leading-relaxed text-muted-foreground">
-                      Approve delivery and release payment.
-                    </span>
-                  </Link>
-                </div>
-              </section>
-            )}
-
-            <section className="border-b border-border px-4 py-5 md:px-6">
-              <div className="flex items-baseline justify-between gap-3">
-                <h2 className="text-base font-semibold">Work on the board</h2>
-                <span className="tnum text-[11px] text-muted-foreground">
-                  {opportunities.length} open
-                </span>
+        <div className="space-y-8 md:grid md:grid-cols-2 md:items-start md:gap-8 md:space-y-0">
+          {!isClient ? (
+            <section className="md:col-span-2">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-lg font-bold text-primary">Featured opportunities</h2>
+                <Link
+                  to="/explore"
+                  className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-secondary"
+                >
+                  See all <ArrowRight size={13} />
+                </Link>
               </div>
-              <ul className="mt-4 space-y-2.5">
-                {categoryRows.map((row) => (
-                  <li key={row.key} className="flex items-center gap-3">
-                    <span className="w-24 shrink-0 text-xs text-muted-foreground">{row.label}</span>
-                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-                      <span
-                        className="block h-full rounded-full bg-secondary transition-[width] duration-500"
-                        style={{ width: `${(row.count / categoryMax) * 100}%` }}
-                      />
-                    </span>
-                    <span className="tnum w-6 shrink-0 text-right text-xs font-medium">
-                      {row.count}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <div className="px-4 py-4 md:px-6">
-              <div className="flex items-baseline justify-between gap-3">
-                <h2 className="text-base font-semibold">Let clients see your work</h2>
-                <span className="text-xs text-muted-foreground">Pinned rates</span>
-              </div>
-              <div className="no-scrollbar mt-3 flex w-full min-w-0 max-w-full gap-3 overflow-x-auto pb-1">
-                {featured.length ? (
+              <div className="no-scrollbar -mx-5 mt-3 flex snap-x gap-3 overflow-x-auto px-5 pb-3 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0">
+                {isLoading ? (
+                  <p className="text-sm text-muted-foreground">Loading opportunities…</p>
+                ) : featured.length ? (
                   featured.map((item) => (
-                    <div key={item.id} className="w-[280px] shrink-0">
+                    <div key={item.id} className="w-[82%] shrink-0 snap-start sm:w-[70%] md:w-auto">
                       <OpportunityCard opportunity={item} />
                     </div>
                   ))
                 ) : (
-                  <p className="text-sm text-muted-foreground">No open work to show yet.</p>
+                  <p className="text-sm text-muted-foreground">New opportunities are on the way.</p>
                 )}
               </div>
-            </div>
-
-            <section className="border-t border-border">
-              <div className="flex items-baseline justify-between gap-3 px-4 py-4 md:px-6">
-                <h2 className="text-base font-semibold">From your network</h2>
-                <Link to="/feed" className="text-xs font-medium text-secondary hover:underline">
-                  Open network
+            </section>
+          ) : (
+            <section>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-lg font-bold text-primary">Your hiring workspace</h2>
+                <Link
+                  to="/proposals"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-secondary"
+                >
+                  Open <ArrowRight size={13} />
                 </Link>
               </div>
-              <div className="space-y-3 border-t border-border bg-muted/30 px-4 py-4 md:px-6">
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <Link to="/proposals" className="rounded-2xl border border-border bg-muted p-4">
+                  <FileText size={22} className="text-secondary" />
+                  <p className="mt-3 text-sm font-bold">Review proposals</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    Compare applicants and hire.
+                  </p>
+                </Link>
+                <Link to="/contracts" className="rounded-2xl border border-border bg-muted p-4">
+                  <ShieldCheck size={22} className="text-secondary" />
+                  <p className="mt-3 text-sm font-bold">Fund milestones</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    Approve and release work.
+                  </p>
+                </Link>
+              </div>
+            </section>
+          )}
+
+          <Link
+            to="/wallet"
+            className="relative block h-36 overflow-hidden rounded-3xl bg-primary shadow-card md:h-48"
+          >
+            <img
+              src={walletBanner}
+              alt="Secure Afrixa wallet and payments"
+              loading="lazy"
+              width={1408}
+              height={704}
+              className="absolute inset-0 size-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary/90 to-transparent" />
+            <div className="relative flex h-full max-w-[70%] flex-col justify-center p-5 text-primary-foreground">
+              <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-gold">
+                <Wallet size={14} weight="fill" /> Secure payments
+              </p>
+              <h2 className="mt-1 text-xl font-bold">Afrixa Wallet &amp; Payments</h2>
+              <p className="mt-1 text-xs text-primary-foreground/70">
+                Fund. Earn. Receive. Withdraw.
+              </p>
+            </div>
+          </Link>
+
+          <section className="md:col-span-2">
+            <div className="mx-auto w-full max-w-3xl">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold text-primary">From your network</h2>
+                <Link
+                  to="/feed"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-secondary"
+                >
+                  See all <ArrowRight size={13} />
+                </Link>
+              </div>
+              <div className="mt-3 space-y-3">
                 <PostComposer />
                 {feedLoading ? (
                   <p className="text-sm text-muted-foreground">Loading posts…</p>
                 ) : posts.length ? (
-                  posts.slice(0, 3).map((post) => <PostCard key={post.id} post={post} />)
+                  posts.map((post) => <PostCard key={post.id} post={post} />)
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    No posts yet. Share an update or connect with people to fill your feed.
+                    No posts yet — share an update or connect with people to fill your feed.
                   </p>
                 )}
               </div>
-            </section>
-          </div>
-
-          <aside className="border-t border-border md:border-t-0">
-            <section className="border-b border-border px-4 py-5 md:px-6">
-              <h2 className="text-sm font-semibold">
-                {openActions ? `${openActions} things to finish` : "Profile complete"}
-              </h2>
-              <ul className="mt-3 divide-y divide-border border-y border-border">
-                {actions.map((action) => (
-                  <li key={action.label}>
-                    <Link
-                      to={action.to}
-                      className="flex items-start gap-2.5 py-3 transition-colors hover:text-secondary"
-                    >
-                      {action.done ? (
-                        <CheckSquare size={17} weight="fill" className="mt-0.5 shrink-0 text-secondary" />
-                      ) : (
-                        <Square size={17} className="mt-0.5 shrink-0 text-muted-foreground" />
-                      )}
-                      <span className="min-w-0">
-                        <span
-                          className={[
-                            "block text-sm",
-                            action.done ? "text-muted-foreground line-through" : "font-medium",
-                          ].join(" ")}
-                        >
-                          {action.label}
-                        </span>
-                        <span className="mt-0.5 block text-xs text-muted-foreground">
-                          {action.hint}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section className="border-b border-border px-4 py-5 md:px-6">
-              <div className="flex items-center gap-2">
-                <span className="flex size-9 items-center justify-center overflow-hidden rounded-full border border-border bg-muted text-xs font-bold">
-                  {profile?.avatar_url ? (
-                    <img src={profile.avatar_url} alt="" className="size-full object-cover" />
-                  ) : (
-                    initials(profile?.full_name)
-                  )}
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">{profile?.full_name ?? "Your profile"}</p>
-                  <p className="truncate text-xs capitalize text-muted-foreground">
-                    {profile?.role ?? "Member"}
-                    {profile?.country ? ` / ${profile.country}` : ""}
-                  </p>
-                </div>
-              </div>
-              <Link
-                to="/profile"
-                className="mt-3 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-input text-xs font-semibold transition-colors hover:bg-muted"
-              >
-                <UserCircle size={15} /> Edit profile
-              </Link>
-            </section>
-
-            <section className="border-b border-border px-4 py-5 md:px-6">
-              <h2 className="text-sm font-semibold">Market this week</h2>
-              <dl className="mt-3 divide-y divide-border border-y border-border">
-                {OPPORTUNITY_STATS.map((stat) => (
-                  <div key={stat.key} className="flex items-center justify-between py-2">
-                    <dt className="text-xs text-muted-foreground">{stat.label}</dt>
-                    <dd className="tnum text-xs font-medium">{stat.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-
-            <section className="px-4 py-5 md:px-6">
-              <Link
-                to="/wallet"
-                className="flex items-center gap-3 border border-border p-3 transition-colors hover:bg-muted"
-              >
-                <Wallet size={18} className="shrink-0 text-secondary" />
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold">Fund or withdraw</span>
-                  <span className="block text-xs text-muted-foreground">
-                    Local currency, escrow protected.
-                  </span>
-                </span>
-              </Link>
-            </section>
-          </aside>
+            </div>
+          </section>
         </div>
       </main>
     </AppShell>

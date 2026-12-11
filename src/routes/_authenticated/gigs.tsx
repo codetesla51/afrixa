@@ -25,12 +25,12 @@ import {
 export const Route = createFileRoute("/_authenticated/gigs")({
   head: () => ({
     meta: [
-      { title: "Post a gig - Afrixa" },
+      { title: "Post a gig — Afrixa" },
       {
         name: "description",
         content: "Create a paid gig on Afrixa with clear scope, delivery timing and escrow-ready pricing.",
       },
-      { property: "og:title", content: "Post a gig - Afrixa" },
+      { property: "og:title", content: "Post a gig — Afrixa" },
       {
         property: "og:description",
         content: "Publish a gig and connect with verified African talent through secure escrow.",
@@ -63,64 +63,23 @@ function TalentGigsFeed() {
     queryFn: () => listGigs() as Promise<Opportunity[]>,
   });
 
-  const escrowCount = gigs.filter((gig) => gig.escrow_funded).length;
-  const skillCount = new Set(gigs.flatMap((gig) => gig.skills ?? [])).size;
-
   return (
     <>
-      <ScreenHeader title="" />
-      <main className="mx-auto w-full max-w-[1100px] px-4 py-5 pb-10 md:px-8 md:py-8">
-        <div className="border-b border-border pb-5">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-            Open gigs
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Fixed-scope work with clear pricing and delivery expectations.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 gap-x-4 gap-y-4 border-b border-border py-4 sm:grid-cols-3">
-          <div className="min-w-0">
-            <p className="text-[11px] text-muted-foreground">Available gigs</p>
-            <p className="mt-1 font-mono text-lg font-medium tnum text-foreground">
-              {isLoading ? "-" : gigs.length}
+      <ScreenHeader title="Gigs" subtitle="Paid gigs you can apply for today" />
+      <main className="space-y-3 px-4">
+        {isLoading ? (
+          <p className="text-sm text-muted-foreground">Loading gigs…</p>
+        ) : gigs.length ? (
+          gigs.map((gig) => <GigCard key={gig.id} opportunity={gig} />)
+        ) : (
+          <section className="rounded-2xl border border-dashed border-border p-8 text-center">
+            <Toolbox size={32} className="mx-auto text-secondary" />
+            <h2 className="mt-3 text-base font-semibold">No gigs yet</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Check back soon — new client gigs land here as they're published.
             </p>
-          </div>
-          <div className="min-w-0">
-            <p className="text-[11px] text-muted-foreground">Escrow funded</p>
-            <p className="mt-1 font-mono text-lg font-medium tnum text-foreground">
-              {isLoading ? "-" : escrowCount}
-            </p>
-          </div>
-          <div className="min-w-0 col-span-2 sm:col-span-1">
-            <p className="text-[11px] text-muted-foreground">Skills represented</p>
-            <p className="mt-1 font-mono text-lg font-medium tnum text-foreground">
-              {isLoading ? "-" : skillCount}
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-6">
-          {isLoading ? (
-            <div className="rounded-lg border border-border bg-card px-4 py-8">
-              <p className="text-sm text-muted-foreground">Loading gigs…</p>
-            </div>
-          ) : gigs.length ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {gigs.map((gig) => <GigCard key={gig.id} opportunity={gig} />)}
-            </div>
-          ) : (
-            <section className="rounded-lg border border-border bg-card px-6 py-12 text-center">
-              <div className="mx-auto flex size-11 items-center justify-center rounded-md border border-border bg-background text-muted-foreground">
-                <Toolbox size={20} />
-              </div>
-              <h2 className="mt-4 text-base font-semibold tracking-tight text-foreground">No gigs yet</h2>
-              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                New client gigs will appear here when they are published.
-              </p>
-            </section>
-          )}
-        </div>
+          </section>
+        )}
       </main>
     </>
   );
@@ -133,7 +92,7 @@ function PostGigForm({
   user: ReturnType<typeof useAuth>["user"];
   profile: ReturnType<typeof useAuth>["profile"];
 }) {
-  const navigate = useNavigate();
+  const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -180,111 +139,93 @@ function PostGigForm({
   return (
     <>
       <ScreenHeader title="Post a gig" subtitle="Scope the work and protect payment" />
-      <main className="mx-auto w-full max-w-3xl px-4 py-5 pb-10 md:px-8 md:py-8">
-        <div className="border-b border-border pb-5">
-          <p className="text-xs text-muted-foreground">New listing</p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-            Create a paid gig
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Define the scope clearly so talent can price, plan, and deliver with confidence.
-          </p>
-        </div>
-
-        <section className="grid grid-cols-1 gap-x-4 gap-y-4 border-b border-border py-4 sm:grid-cols-3">
+      <main className="space-y-5 px-4">
+        <section className="grid grid-cols-3 gap-2">
           <Stat icon={<Toolbox size={18} />} label="Scope" value="Fixed" />
-          <Stat icon={<CurrencyDollar size={18} />} label="Payment" value="Escrow ready" />
-          <Stat icon={<Timer size={18} />} label="Delivery" value="Set by you" />
+          <Stat icon={<CurrencyDollar size={18} />} label="Escrow" value="Ready" />
+          <Stat icon={<Timer size={18} />} label="Payout" value="Fast" />
         </section>
 
-        <section className="mt-6 rounded-lg border border-border bg-card p-4 md:p-6">
-          <div className="space-y-5">
-            <div className="space-y-1.5">
-              <Label htmlFor="gig-title" className="text-xs text-muted-foreground">Gig title</Label>
+        <section className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-card">
+          <div className="space-y-1.5">
+            <Label htmlFor="gig-title">Gig title</Label>
+            <Input
+              id="gig-title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Design a conversion-ready landing page"
+              className="h-12 bg-background"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="gig-brief">Brief</Label>
+            <Textarea
+              id="gig-brief"
+              rows={5}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder="Describe deliverables, review rounds and what the talent needs to start."
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Primary skill</Label>
+            <Select value={skill} onValueChange={setSkill}>
+              <SelectTrigger className="h-12 bg-background">
+                <SelectValue placeholder="Choose skill" />
+              </SelectTrigger>
+              <SelectContent>
+                {SKILLS.map((item) => (
+                  <SelectItem key={item} value={item}>
+                    {item}
+                  </SelectItem>
+                ))}
+                <SelectItem value="other">Other — type your skill</SelectItem>
+              </SelectContent>
+            </Select>
+            {skill === "other" ? (
               <Input
-                id="gig-title"
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                placeholder="Design a conversion-ready landing page"
-                className="h-11 rounded-md bg-background"
+                id="custom-skill"
+                value={customSkill}
+                onChange={(event) => setCustomSkill(event.target.value)}
+                placeholder="Type the skill you need"
+                aria-label="Custom primary skill"
+                autoFocus
+                className="h-12 bg-background"
+              />
+            ) : null}
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="gig-price">Price from USD</Label>
+              <Input
+                id="gig-price"
+                type="number"
+                min="1"
+                value={price}
+                onChange={(event) => setPrice(event.target.value)}
+                placeholder="500"
+                className="h-12 bg-background"
               />
             </div>
-
             <div className="space-y-1.5">
-              <Label htmlFor="gig-brief" className="text-xs text-muted-foreground">Brief</Label>
-              <Textarea
-                id="gig-brief"
-                rows={6}
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                placeholder="Describe deliverables, review rounds and what the talent needs to start."
-                className="rounded-md bg-background"
+              <Label htmlFor="gig-days">Delivery days</Label>
+              <Input
+                id="gig-days"
+                type="number"
+                min="1"
+                value={deliveryDays}
+                onChange={(event) => setDeliveryDays(event.target.value)}
+                className="h-12 bg-background"
               />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">Primary skill</Label>
-              <Select value={skill} onValueChange={setSkill}>
-                <SelectTrigger className="h-11 rounded-md bg-background">
-                  <SelectValue placeholder="Choose skill" />
-                </SelectTrigger>
-                <SelectContent>
-                  {SKILLS.map((item) => (
-                    <SelectItem key={item} value={item}>
-                      {item}
-                    </SelectItem>
-                  ))}
-                  <SelectItem value="other">Other - type your skill</SelectItem>
-                </SelectContent>
-              </Select>
-              {skill === "other" ? (
-                <Input
-                  id="custom-skill"
-                  value={customSkill}
-                  onChange={(event) => setCustomSkill(event.target.value)}
-                  placeholder="Type the skill you need"
-                  aria-label="Custom primary skill"
-                  autoFocus
-                  className="h-11 rounded-md bg-background"
-                />
-              ) : null}
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="gig-price" className="text-xs text-muted-foreground">Price from (USD)</Label>
-                <Input
-                  id="gig-price"
-                  type="number"
-                  min="1"
-                  value={price}
-                  onChange={(event) => setPrice(event.target.value)}
-                  placeholder="500"
-                  className="h-11 rounded-md bg-background font-mono tnum"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="gig-days" className="text-xs text-muted-foreground">Delivery (days)</Label>
-                <Input
-                  id="gig-days"
-                  type="number"
-                  min="1"
-                  value={deliveryDays}
-                  onChange={(event) => setDeliveryDays(event.target.value)}
-                  className="h-11 rounded-md bg-background font-mono tnum"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                The gig is published with USD pricing and remote delivery.
-              </p>
-              <Button className="h-11 rounded-md px-5" disabled={publish.isPending} onClick={() => publish.mutate()}>
-                {publish.isPending ? "Publishing…" : "Publish gig"}
-              </Button>
             </div>
           </div>
+
+          <Button className="h-12 w-full" disabled={publish.isPending} onClick={() => publish.mutate()}>
+            {publish.isPending ? "Publishing…" : "Publish gig"}
+          </Button>
         </section>
       </main>
     </>
@@ -293,12 +234,10 @@ function PostGigForm({
 
 function Stat({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
-    <div className="min-w-0">
-      <div className="flex items-center gap-2 text-muted-foreground">
-        <span className="text-secondary">{icon}</span>
-        <p className="text-[11px]">{label}</p>
-      </div>
-      <p className="mt-1 text-sm font-medium text-foreground">{value}</p>
+    <div className="rounded-2xl border border-border bg-card p-3 shadow-card">
+      <span className="text-secondary">{icon}</span>
+      <p className="mt-2 text-[11px] text-muted-foreground">{label}</p>
+      <p className="text-sm font-semibold">{value}</p>
     </div>
   );
 }

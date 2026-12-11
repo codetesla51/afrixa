@@ -17,7 +17,7 @@ import { AiPeopleMatch } from "@/components/afrixa/AiPeopleMatch";
 export const Route = createFileRoute("/_authenticated/network")({
   head: () => ({
     meta: [
-      { title: "Your Afrixa network - connections and requests" },
+      { title: "Your Afrixa network — connections and requests" },
       {
         name: "description",
         content:
@@ -47,12 +47,12 @@ function PersonRow({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-3 transition-colors hover:border-border/80 hover:bg-muted/30">
+    <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
       <Link
         to="/talent/$id"
         params={{ id: person?.id ?? fallbackId }}
         aria-label="View profile"
-        className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-sm font-semibold text-muted-foreground ring-1 ring-border"
+        className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-sm font-semibold text-muted-foreground"
       >
         {person?.avatar_url ? (
           <img src={person.avatar_url} alt="" className="size-full object-cover" />
@@ -75,7 +75,7 @@ function PersonRow({
             {skills.map((skill) => (
               <li
                 key={skill}
-                className="rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+                className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
               >
                 {skill}
               </li>
@@ -108,7 +108,7 @@ function RecommendedGigs({ userId }: { userId: string }) {
     return (
       <section className="space-y-2">
         <h2 className="text-sm font-semibold">Recommended gigs for me</h2>
-        <div className="rounded-md border border-dashed border-border p-6 text-center">
+        <div className="rounded-2xl border border-dashed border-border p-6 text-center">
           <p className="text-sm font-semibold">Tell us what you do</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Add your skills, experience and portfolio and we will match gigs to you.
@@ -130,18 +130,18 @@ function RecommendedGigs({ userId }: { userId: string }) {
         </Link>
       </div>
       {ranked.length === 0 ? (
-        <p className="rounded-md border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-          No close matches right now - check back soon.
+        <p className="rounded-2xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
+          No close matches right now — check back soon.
         </p>
       ) : (
         ranked.map((item) => (
           <div key={item.opportunity.id} className="space-y-1.5">
             <OpportunityCard opportunity={item.opportunity} />
             <p className="flex items-center gap-2 px-1 text-[11px] text-muted-foreground">
-              <span className="rounded-sm border border-secondary/30 bg-secondary/10 px-1.5 py-0.5 font-semibold text-secondary">
+              <span className="rounded-full bg-secondary/12 px-2 py-0.5 font-semibold text-secondary">
                 {matchPercent(item.score)}% match
               </span>
-              <span className="truncate">{item.reasons.slice(0, 2).join(" / ")}</span>
+              <span className="truncate">{item.reasons.slice(0, 2).join(" • ")}</span>
             </p>
           </div>
         ))
@@ -195,27 +195,18 @@ function NetworkPage() {
     <AppShell>
       <ScreenHeader title="My network" subtitle={`${connected.length} connections`} back />
 
-      <div className="mx-auto grid w-full max-w-[1060px] gap-6 px-4 py-4 pb-8 md:px-8 md:py-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="space-y-6 px-4 pb-6">
         {isLoading ? (
           <p className="py-10 text-center text-sm text-muted-foreground">Loading your network…</p>
         ) : null}
 
-        <div className="min-w-0 space-y-6">
         <AiPeopleMatch />
 
         {user?.id && profile?.role !== "client" ? <RecommendedGigs userId={user.id} /> : null}
-        </div>
-
-        <div className="space-y-6">
 
         {incoming.length > 0 ? (
           <section className="space-y-2">
-            <h2 className="flex items-baseline justify-between text-sm font-semibold">
-              Invitations
-              <span className="tnum text-[11px] font-normal text-muted-foreground">
-                {incoming.length} waiting
-              </span>
-            </h2>
+            <h2 className="text-sm font-semibold">Invitations ({incoming.length})</h2>
             {incoming.map((row) => (
               <PersonRow
                 key={row.id}
@@ -246,14 +237,14 @@ function NetworkPage() {
         <div className="grid grid-cols-2 gap-3">
           <Link
             to="/companies"
-            className="group rounded-lg border border-border bg-card p-4 text-sm font-semibold transition-colors hover:border-secondary/40 hover:bg-muted/30"
+            className="rounded-2xl border border-border bg-card p-4 text-sm font-semibold shadow-card"
           >
             Companies
             <span className="mt-0.5 block text-xs font-normal text-muted-foreground">Teams hiring now</span>
           </Link>
           <Link
             to="/talent"
-            className="group rounded-lg border border-border bg-card p-4 text-sm font-semibold transition-colors hover:border-secondary/40 hover:bg-muted/30"
+            className="rounded-2xl border border-border bg-card p-4 text-sm font-semibold shadow-card"
           >
             Talent
             <span className="mt-0.5 block text-xs font-normal text-muted-foreground">Browse professionals</span>
@@ -264,7 +255,7 @@ function NetworkPage() {
           <h2 className="text-sm font-semibold">Connections</h2>
 
           {connected.length === 0 ? (
-            <div className="rounded-md border border-dashed border-border p-6 text-center">
+            <div className="rounded-2xl border border-dashed border-border p-6 text-center">
               <p className="text-sm font-semibold">No connections yet</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Find people in Explore or the community feed and send an invite.
@@ -289,7 +280,7 @@ function NetworkPage() {
                   <Link
                     to="/messages"
                     aria-label="Message"
-                    className="grid size-9 place-items-center rounded-md border border-border"
+                    className="flex size-9 items-center justify-center rounded-full border border-border"
                   >
                     <ChatCircleDots size={16} />
                   </Link>
@@ -321,7 +312,6 @@ function NetworkPage() {
             ))}
           </section>
         ) : null}
-        </div>
       </div>
     </AppShell>
   );

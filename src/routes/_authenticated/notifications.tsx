@@ -15,12 +15,12 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated/notifications")({
   head: () => ({
     meta: [
-      { title: "Notifications - Afrixa" },
+      { title: "Notifications — Afrixa" },
       {
         name: "description",
         content: "Proposal, message and escrow updates across your Afrixa work in one activity feed.",
       },
-      { property: "og:title", content: "Notifications - Afrixa" },
+      { property: "og:title", content: "Notifications — Afrixa" },
       { property: "og:description", content: "Stay on top of Afrixa hiring, messages and escrow events." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -74,93 +74,77 @@ function NotificationsPage() {
         }
       />
 
-      <div className="mx-auto w-full max-w-[840px] px-4 md:px-8">
-        <div className="flex gap-5 overflow-x-auto border-b border-border">
-          {FILTERS.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => setFilter(option.id)}
-              className={`relative shrink-0 whitespace-nowrap pb-2.5 pt-1 text-xs font-medium transition-colors ${
-                filter === option.id ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {option.label}
-              {filter === option.id ? (
-                <span aria-hidden className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-gold" />
-              ) : null}
-            </button>
-          ))}
-        </div>
+      <div className="flex gap-2 overflow-x-auto px-4 pb-3">
+        {FILTERS.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            onClick={() => setFilter(option.id)}
+            className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+              filter === option.id ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
       </div>
 
-      <main className="mx-auto w-full max-w-[840px] px-4 pb-10 md:px-8">
+      <main className="space-y-3 px-4">
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Loading activity…</p>
         ) : visible.length ? (
-          <ul className="divide-y divide-border border-b border-border">
-            {visible.map((item) => {
-              const { Icon, tone } = visuals(item.type);
-              const card = (
-                <article
-                  className={`relative flex items-start gap-3 py-4 transition-colors ${
-                    item.read_at ? "" : "bg-gold/[0.04]"
-                  }`}
-                >
-                  {item.read_at ? null : (
-                    <span aria-hidden className="absolute inset-y-3 left-0 w-0.5 rounded-r bg-gold" />
-                  )}
-                  <span className={`grid size-9 shrink-0 place-items-center rounded-md border border-transparent ${tone}`}>
+          visible.map((item) => {
+            const { Icon, tone } = visuals(item.type);
+            const card = (
+              <article
+                className={`rounded-2xl border p-4 shadow-card ${
+                  item.read_at ? "border-border bg-card" : "border-secondary/40 bg-secondary/5"
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${tone}`}>
                     <Icon size={17} weight="bold" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
-                      <h2 className={`text-sm ${item.read_at ? "font-medium" : "font-semibold"}`}>
-                        {item.title}
-                      </h2>
-                      <span className="tnum shrink-0 text-[10px] text-muted-foreground">
-                        {new Date(item.created_at).toLocaleDateString([], {
-                          month: "short",
-                          day: "numeric",
-                        })}
-                      </span>
+                      <h2 className="text-sm font-semibold">{item.title}</h2>
+                      {item.read_at ? null : <span className="mt-1.5 size-2 shrink-0 rounded-full bg-secondary" />}
                     </div>
-                    {item.body ? (
-                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.body}</p>
-                    ) : null}
+                    {item.body ? <p className="mt-1 text-xs text-muted-foreground">{item.body}</p> : null}
+                    <p className="mt-2 text-[11px] text-muted-foreground">
+                      {new Date(item.created_at).toLocaleString()}
+                    </p>
                   </div>
-                </article>
-              );
+                </div>
+              </article>
+            );
 
-              return item.link ? (
-                <li key={item.id}>
-                  <Link
-                    to={item.link as never}
-                    className="block pl-2"
-                    onClick={() => {
-                      if (!item.read_at) void markRead(item.id);
-                    }}
-                  >
-                    {card}
-                  </Link>
-                </li>
-              ) : (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className="block w-full pl-2 text-left"
-                    onClick={() => {
-                      if (!item.read_at) void markRead(item.id);
-                    }}
-                  >
-                    {card}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+            return item.link ? (
+              <Link
+                key={item.id}
+                to={item.link as never}
+                className="block"
+                onClick={() => {
+                  if (!item.read_at) void markRead(item.id);
+                }}
+              >
+                {card}
+              </Link>
+            ) : (
+              <button
+                key={item.id}
+                type="button"
+                className="block w-full text-left"
+                onClick={() => {
+                  if (!item.read_at) void markRead(item.id);
+                }}
+              >
+                {card}
+              </button>
+            );
+          })
         ) : (
-          <p className="mt-6 rounded-lg border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
+          <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">
             {filter === "all"
               ? "No activity yet. Proposals, messages and escrow updates will show up here."
               : "Nothing in this category yet."}

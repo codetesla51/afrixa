@@ -25,12 +25,12 @@ export const Route = createFileRoute("/_authenticated/proposals")({
   },
   head: () => ({
     meta: [
-      { title: "Proposals received - Afrixa" },
+      { title: "Proposals received — Afrixa" },
       {
         name: "description",
         content: "Review proposals from Afrixa talent, compare bids and hire with escrow protection.",
       },
-      { property: "og:title", content: "Proposals received - Afrixa" },
+      { property: "og:title", content: "Proposals received — Afrixa" },
       { property: "og:description", content: "Compare Afrixa bids and hire talent with funds held in escrow." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -69,7 +69,7 @@ function ProposalsPage() {
         return;
       }
       setFunding(null);
-      toast.success(`Hired - ${money(result.amount, result.currency)} held in escrow`);
+      toast.success(`Hired — ${money(result.amount, result.currency)} held in escrow`);
       await queryClient.invalidateQueries({ queryKey: ["client-proposals"] });
       await queryClient.invalidateQueries({ queryKey: ["wallet-balance"] });
       await queryClient.invalidateQueries({ queryKey: ["wallet-escrows"] });
@@ -91,13 +91,12 @@ function ProposalsPage() {
   return (
     <AppShell>
       <ScreenHeader title="Proposals" subtitle="Talent applying to your postings" back />
-      <main className="mx-auto w-full max-w-[900px] px-4 pb-8 pt-4 md:px-8 md:py-6">
-        <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+      <main className="space-y-3 px-4">
         {isLoading ? (
-          <p className="p-5 text-sm text-muted-foreground">Loading proposals…</p>
+          <p className="text-sm text-muted-foreground">Loading proposals…</p>
         ) : proposals.length ? (
           proposals.map((proposal) => (
-            <article key={proposal.id} className="p-4 md:p-5">
+            <article key={proposal.id} className="rounded-2xl border border-border bg-card p-4 shadow-card">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <Link
@@ -113,12 +112,12 @@ function ProposalsPage() {
                   <p className="mt-2 text-xs font-medium text-primary">{proposal.opportunity_title}</p>
                 </div>
                 <span
-                  className={`shrink-0 rounded-md border px-2 py-1 text-[11px] font-medium capitalize ${
+                  className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-medium ${
                     proposal.status === "accepted"
-                      ? "border-secondary/40 bg-secondary/10 text-secondary"
+                      ? "bg-secondary/15 text-secondary"
                       : proposal.status === "declined"
-                        ? "border-border bg-muted text-muted-foreground"
-                        : "border-primary/25 bg-primary/5 text-primary"
+                        ? "bg-muted text-muted-foreground"
+                        : "bg-primary/10 text-primary"
                   }`}
                 >
                   {proposal.status}
@@ -128,7 +127,7 @@ function ProposalsPage() {
               <p className="mt-3 line-clamp-4 text-xs text-muted-foreground">{proposal.cover_letter}</p>
 
               {proposal.resume_url || proposal.portfolio_urls.length || proposal.years_experience ? (
-                <div className="mt-3 space-y-1.5 rounded-md bg-muted/50 p-3">
+                <div className="mt-3 space-y-1.5 rounded-xl bg-muted/50 p-3">
                   {proposal.years_experience ? (
                     <p className="text-[11px] text-muted-foreground">
                       Experience: <span className="font-medium">{proposal.years_experience}</span>
@@ -192,11 +191,10 @@ function ProposalsPage() {
             </article>
           ))
         ) : (
-          <p className="rounded-md border border-dashed border-border p-6 text-sm text-muted-foreground">
+          <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">
             No proposals yet. Post a job or gig and talent will apply here.
           </p>
         )}
-        </div>
       </main>
 
       <Dialog open={Boolean(funding)} onOpenChange={(open) => !open && setFunding(null)}>

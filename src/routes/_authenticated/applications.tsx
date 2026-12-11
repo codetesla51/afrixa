@@ -12,12 +12,12 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated/applications")({
   head: () => ({
     meta: [
-      { title: "My applications - Afrixa" },
+      { title: "My applications — Afrixa" },
       {
         name: "description",
         content: "Track every Afrixa proposal you sent, see which clients hired you and move escrow work forward.",
       },
-      { property: "og:title", content: "My applications - Afrixa" },
+      { property: "og:title", content: "My applications — Afrixa" },
       {
         property: "og:description",
         content: "Proposal status, hires and escrow progress for African talent on Afrixa.",
@@ -30,9 +30,9 @@ export const Route = createFileRoute("/_authenticated/applications")({
 });
 
 const STAGE_LABEL: Record<string, string> = {
-  funded: "Escrow funded - start work",
+  funded: "Escrow funded — start work",
   in_progress: "In progress",
-  delivered: "Delivered - awaiting release",
+  delivered: "Delivered — awaiting release",
   released: "Payment released",
 };
 
@@ -59,13 +59,12 @@ function ApplicationsPage() {
   return (
     <AppShell>
       <ScreenHeader title="My applications" subtitle="Proposals, hires and escrow progress" back />
-      <main className="mx-auto w-full max-w-[900px] px-4 pb-8 pt-4 md:px-8 md:py-6">
-        <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+      <main className="space-y-3 px-4">
         {isLoading ? (
-          <p className="p-5 text-sm text-muted-foreground">Loading applications…</p>
+          <p className="text-sm text-muted-foreground">Loading applications…</p>
         ) : applications.length ? (
           applications.map((application) => (
-            <article key={application.id} className="p-4 md:p-5">
+            <article key={application.id} className="rounded-2xl border border-border bg-card p-4 shadow-card">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <Link
@@ -78,12 +77,12 @@ function ApplicationsPage() {
                   <p className="mt-0.5 truncate text-xs text-muted-foreground">{application.opportunity_company}</p>
                 </div>
                 <span
-                  className={`shrink-0 rounded-md border px-2 py-1 text-[11px] font-medium capitalize ${
+                  className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-medium ${
                     application.status === "accepted"
-                      ? "border-secondary/40 bg-secondary/10 text-secondary"
+                      ? "bg-secondary/15 text-secondary"
                       : application.status === "declined"
-                        ? "border-border bg-muted text-muted-foreground"
-                        : "border-primary/25 bg-primary/5 text-primary"
+                        ? "bg-muted text-muted-foreground"
+                        : "bg-primary/10 text-primary"
                   }`}
                 >
                   {application.status}
@@ -104,7 +103,7 @@ function ApplicationsPage() {
 
               {application.escrow_status ? (
                 <>
-                  <p className="mt-3 inline-flex items-center gap-1 rounded-md border border-secondary/30 bg-secondary/8 px-2 py-1 text-[11px] font-semibold text-secondary">
+                  <p className="mt-3 inline-flex items-center gap-1 rounded-full bg-secondary/10 px-2 py-1 text-[11px] font-semibold text-secondary">
                     <ShieldCheck size={13} weight="fill" />{" "}
                     {STAGE_LABEL[application.escrow_status] ?? application.escrow_status.replaceAll("_", " ")}
                   </p>
@@ -140,7 +139,7 @@ function ApplicationsPage() {
             </article>
           ))
         ) : (
-          <section className="p-8 text-center">
+          <section className="rounded-2xl border border-dashed border-border p-8 text-center">
             <PaperPlaneTilt size={30} className="mx-auto text-secondary" />
             <h2 className="mt-3 text-base font-semibold">No applications yet</h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -154,7 +153,6 @@ function ApplicationsPage() {
             </Link>
           </section>
         )}
-        </div>
       </main>
     </AppShell>
   );

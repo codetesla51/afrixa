@@ -9,6 +9,7 @@ import { COUNTRIES } from "@/lib/afrixa";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -33,237 +34,221 @@ export const Route = createFileRoute("/auth")({
           "Create your Afrixa account or sign in to access verified African talent opportunities and secure escrow payments.",
       },
       { property: "og:title", content: "Sign in to Afrixa" },
+      {
+        property: "og:description",
+        content: "Create your Afrixa account to find or hire verified African talent.",
+      },
     ],
   }),
   component: AuthPage,
 });
 
 function AuthPage() {
-  const navigate = useNavigate();
   const { mode } = Route.useSearch();
-  const { user, profile, loading, refreshProfile } = useAuth();
-  const [isSignUp, setIsSignUp] = useState(mode === "signup");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const navigate = useNavigate();
+  const { user, loading, refreshProfile } = useAuth();
+  const [isSignUp, setIsSignUp] = useState(mode !== "signin");
   const [fullName, setFullName] = useState("");
-  const [role, setRole] = useState<"talent" | "client">("talent");
+  const [email, setEmail] = useState("");
   const [country, setCountry] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [password, setPassword] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [accountType, setAccountType] = useState<"individual" | "organization">("individual");
+  const [orgName, setOrgName] = useState("");
 
   useEffect(() => {
-    if (mode) setIsSignUp(mode === "signup");
-  }, [mode]);
+    if (!loading && user) navigate({ to: "/home" });
+  }, [loading, user, navigate]);
 
-  useEffect(() => {
-    if (loading || !user) return;
-    if (profile?.onboarding_complete) {
-      void navigate({ to: profile.role === "client" ? "/explore" : "/home" });
-    } else {
-      void navigate({ to: "/onboarding" });
-    }
-  }, [loading, user, profile, navigate]);
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSubmitting(true);
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
     try {
       if (isSignUp) {
-        await signUp({ data: { email, password, fullName, role, country: country || undefined } });
-        toast.success("Account created");
-      } else {
-        await signIn({ data: { email, password } });
-        toast.success("Signed in");
+        if (!agreed) {
+          toast.error("Please accept the Terms of Service to continue.");
+          return;
+        }
+        await signUp({
+          data: {
+            email,
+            password,
+            fullName,
+            role: accountType === "organization" ? "client" : "talent",
+            country: country || undefined,
+          },
+        });
+        toast.success("Account created. Let's set up your profile.");
+        await refreshProfile();
+        await navigate({ to: "/onboarding" });
+        return;
       }
-      refreshProfile();
-      await navigate({ to: "/onboarding" });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Authentication failed");
+      await signIn({ data: { email, password } });
+      await refreshProfile();
+      await navigate({ to: "/home" });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Something went wrong");
     } finally {
-      setSubmitting(false);
+      setBusy(false);
     }
   }
 
+
   return (
-    <div className="grid min-h-dvh bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <aside className="surface-hero hidden flex-col justify-between p-10 lg:flex xl:p-12">
-        <Link to="/" aria-label="Afrixa home" className="inline-flex w-fit">
-          <img
-            src={logoImg}
-            alt="Afrixa"
-            className="h-8 w-auto object-contain brightness-0 invert"
-          />
-        </Link>
-
-        <div className="max-w-md">
-          <h1 className="text-4xl font-semibold leading-[1.02] tracking-tight xl:text-5xl">
-            Your future starts here.
-          </h1>
-          <p className="mt-4 text-sm leading-relaxed text-primary-foreground/75">
-            Verified work, escrow-protected payments and clients who value African talent.
-          </p>
-          <ul className="mt-8 divide-y divide-primary-foreground/15 border-y border-primary-foreground/15 text-sm text-primary-foreground/80">
-            <li className="py-3">Jobs, gigs and contracts across 54 countries</li>
-            <li className="py-3">Get paid in your own currency</li>
-            <li className="py-3">Money released only when work is approved</li>
-          </ul>
-
-          <div className="mt-8 rounded-xl border border-primary-foreground/15 bg-primary-foreground/[0.06] p-4">
-            <div className="flex items-center justify-between text-[11px] text-primary-foreground/60">
-              <span>In escrow right now</span>
-              <span className="tnum">Secured</span>
-            </div>
-            <p className="tnum mt-1 text-2xl text-gold">$2,400</p>
-            <div className="mt-3 h-1 overflow-hidden rounded-full bg-primary-foreground/15">
-              <div className="h-full w-2/3 rounded-full bg-gold" />
-            </div>
-            <p className="mt-2 text-[11px] text-primary-foreground/55">
-              Brand identity / Lagos / funded before kickoff
-            </p>
-          </div>
-        </div>
-
-        <p className="text-xs text-primary-foreground/50">
-          Afrixa / Connect. Discover. Work. Grow. Earn.
-        </p>
-      </aside>
-
-      <main className="flex items-center justify-center px-5 py-10 sm:px-8">
-        <div className="w-full max-w-md">
-          <Link to="/" className="mb-8 inline-flex lg:hidden">
-            <img src={logoImg} alt="Afrixa" className="h-8 w-auto" />
+    <div className="mx-auto min-h-screen w-full max-w-md bg-background md:max-w-xl lg:my-8 lg:grid lg:min-h-[calc(100vh-4rem)] lg:max-w-6xl lg:grid-cols-[0.85fr_1.15fr] lg:overflow-hidden lg:rounded-3xl lg:border lg:border-border lg:shadow-card">
+      <div className="surface-hero px-6 pb-8 pt-8 text-primary-foreground lg:flex lg:flex-col lg:justify-center lg:px-12 lg:py-16">
+        <div className="flex items-center gap-4">
+          <Link
+            to="/"
+            className="inline-flex h-10 shrink-0 items-center rounded-full border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white/85 transition-colors hover:bg-white/20"
+          >
+            ← <span className="ml-1.5">Back</span>
           </Link>
-
-          <div className="grid grid-cols-2 border-b border-border">
-            <button
-              type="button"
-              onClick={() => setIsSignUp(false)}
-              className={[
-                "border-b-2 py-2.5 text-sm font-semibold transition-colors",
-                isSignUp ? "border-transparent text-muted-foreground" : "border-gold text-foreground",
-              ].join(" ")}
-            >
-              Sign in
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsSignUp(true)}
-              className={[
-                "border-b-2 py-2.5 text-sm font-semibold transition-colors",
-                isSignUp ? "border-gold text-foreground" : "border-transparent text-muted-foreground",
-              ].join(" ")}
-            >
-              Create account
-            </button>
-          </div>
-
-          <h1 className="mt-7 text-2xl font-semibold tracking-tight">
-            {isSignUp ? "Join Afrixa" : "Welcome back"}
-          </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            {isSignUp ? "Find work or hire talent across Africa." : "Sign in to continue."}
-          </p>
-
-          <form onSubmit={onSubmit} className="mt-6 space-y-4 rounded-xl border border-border bg-card p-5 md:p-6">
-            {isSignUp && (
-              <>
-                <div className="space-y-1.5">
-                  <Label htmlFor="fullName">Full name</Label>
-                  <Input
-                    id="fullName"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    required
-                    className="h-11"
-                  />
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label>I am a</Label>
-                    <Select value={role} onValueChange={(v) => setRole(v as "talent" | "client")}>
-                      <SelectTrigger className="h-11">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="talent">Talent / Freelancer</SelectItem>
-                        <SelectItem value="client">Client / Hiring</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>Country</Label>
-                    <Select value={country} onValueChange={setCountry}>
-                      <SelectTrigger className="h-11">
-                        <SelectValue placeholder="Select country" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {COUNTRIES.map((c) => (
-                          <SelectItem key={c} value={c}>
-                            {c}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              </>
-            )}
-
-            <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="h-11"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={6}
-                className="h-11"
-              />
-            </div>
-
-            <Button type="submit" className="h-11 w-full" disabled={submitting}>
-              {submitting ? "Please wait…" : isSignUp ? "Create account" : "Sign in"}
-            </Button>
-          </form>
-
-          <div className="mt-5 rounded-xl border border-dashed border-border px-4 py-3">
-            <p className="text-xs font-medium">Reviewing the demo?</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Tap an account to fill the form.
-            </p>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              {[
-                { label: "Talent demo", email: "demo@afrixa.com" },
-                { label: "Client demo", email: "client@afrixa.com" },
-              ].map((demo) => (
-                <button
-                  key={demo.email}
-                  type="button"
-                  onClick={() => {
-                    setIsSignUp(false);
-                    setEmail(demo.email);
-                    setPassword("afrixa123");
-                  }}
-                  className="rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-[11px] font-medium transition-colors hover:border-secondary/40 hover:bg-muted"
-                >
-                  {demo.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          <Link
+            to="/"
+            aria-label="Afrixa home"
+            className="inline-flex h-14 items-center rounded-2xl bg-white px-4 shadow-card"
+          >
+            <img src={logoImg} alt="Afrixa" width={430} height={143} className="h-10 w-auto" />
+          </Link>
         </div>
-      </main>
+        <h1 className="mt-5 text-[28px] font-bold leading-tight lg:mt-8 lg:text-4xl">
+          {isSignUp ? "Create your account" : "Welcome back"}
+        </h1>
+        <p className="mt-2 text-sm text-white/70">
+          {isSignUp
+            ? "One account for jobs, gigs and secure escrow payments."
+            : "Sign in to continue where you left off."}
+        </p>
+      </div>
+
+      <form
+        onSubmit={submit}
+        className="space-y-4 px-6 py-8 lg:flex lg:flex-col lg:justify-center lg:px-16 lg:py-12"
+      >
+        {isSignUp ? (
+          <div className="flex gap-1 rounded-full border border-border bg-card p-1">
+            {(["individual", "organization"] as const).map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                onClick={() => setAccountType(kind)}
+                className={`flex-1 rounded-full py-2 text-xs font-semibold ${
+                  accountType === kind
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground"
+                }`}
+              >
+                {kind === "individual" ? "Individual" : "Organization"}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        {isSignUp && accountType === "organization" ? (
+          <div className="space-y-1.5">
+            <Label htmlFor="orgName">Organization name</Label>
+            <Input
+              id="orgName"
+              value={orgName}
+              onChange={(e) => setOrgName(e.target.value)}
+              placeholder="Afrixa Technologies Ltd"
+              required
+              className="h-12 bg-card"
+            />
+          </div>
+        ) : null}
+
+        {isSignUp ? (
+          <div className="space-y-1.5">
+            <Label htmlFor="fullName">
+              {accountType === "organization" ? "Your full name (account admin)" : "Full Name"}
+            </Label>
+            <Input
+              id="fullName"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Taiye Abubakar"
+              required
+              className="h-12 bg-card"
+            />
+          </div>
+        ) : null}
+
+        <div className="space-y-1.5">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@email.com"
+            required
+            className="h-12 bg-card"
+          />
+        </div>
+
+        {isSignUp ? (
+          <div className="space-y-1.5">
+            <Label>Country</Label>
+            <Select value={country} onValueChange={setCountry}>
+              <SelectTrigger className="h-12 bg-card">
+                <SelectValue placeholder="Select your country" />
+              </SelectTrigger>
+              <SelectContent>
+                {COUNTRIES.map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {c}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        ) : null}
+
+        <div className="space-y-1.5">
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
+            required
+            minLength={6}
+            className="h-12 bg-card"
+          />
+        </div>
+
+        {isSignUp ? (
+          <label className="flex items-start gap-2.5 text-xs text-muted-foreground">
+            <Checkbox
+              checked={agreed}
+              onCheckedChange={(v) => setAgreed(v === true)}
+              className="mt-0.5"
+            />
+            <span>I agree to the Terms of Service and Privacy Policy</span>
+          </label>
+        ) : null}
+
+        <Button type="submit" disabled={busy} className="h-12 w-full text-sm font-semibold">
+          {busy ? "Please wait…" : isSignUp ? "Create Account" : "Sign In"}
+        </Button>
+
+
+
+        <p className="pt-2 text-center text-xs text-muted-foreground">
+          {isSignUp ? "Already have an account?" : "New to Afrixa?"}{" "}
+          <button
+            type="button"
+            onClick={() => setIsSignUp((v) => !v)}
+            className="font-semibold text-secondary underline"
+          >
+            {isSignUp ? "Sign In" : "Create one"}
+          </button>
+        </p>
+      </form>
     </div>
   );
 }

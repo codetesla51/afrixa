@@ -81,9 +81,9 @@ export function PostComposer() {
   }
 
   return (
-    <section ref={sectionRef} className="rounded-lg border border-border bg-card p-3">
+    <section ref={sectionRef} className="rounded-2xl border border-border bg-card p-3 shadow-sm">
       <div className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-sm font-semibold text-muted-foreground ring-1 ring-border">
+        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-sm font-semibold text-muted-foreground">
           {profile?.avatar_url ? (
             <img src={profile.avatar_url} alt="" className="size-full object-cover" />
           ) : (
@@ -94,7 +94,7 @@ export function PostComposer() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="flex-1 rounded-md border border-border px-4 py-2.5 text-left text-sm text-muted-foreground transition-colors hover:bg-muted"
+            className="flex-1 rounded-full border border-border px-4 py-2.5 text-left text-sm text-muted-foreground"
           >
             Share an update, win or work sample…
           </button>
@@ -127,7 +127,7 @@ export function PostComposer() {
                 type="button"
                 onClick={() => setKind(item.value)}
                 className={cn(
-                  "rounded-sm border px-2.5 py-1 text-xs font-medium",
+                  "rounded-full border px-3 py-1 text-xs font-medium",
                   kind === item.value
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-border text-muted-foreground",
@@ -146,7 +146,7 @@ export function PostComposer() {
           />
 
           {imageUrl ? (
-            <div className="relative overflow-hidden rounded-sm border border-border">
+            <div className="relative overflow-hidden rounded-xl border border-border">
               <img src={imageUrl} alt="Post attachment" className="max-h-56 w-full object-cover" />
               <button
                 type="button"
@@ -184,7 +184,7 @@ export function PostComposer() {
                 onClick={() =>
                   setVisibility((prev) => (prev === "public" ? "connections" : "public"))
                 }
-                className="rounded-sm border border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground"
+                className="rounded-full border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground"
               >
                 {visibility === "public" ? "Anyone" : "Connections only"}
               </button>

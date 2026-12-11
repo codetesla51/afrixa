@@ -91,13 +91,13 @@ export function PostCard({ post }: { post: FeedPost }) {
   const author = post.author;
 
   return (
-    <article className="overflow-hidden rounded-lg border border-border bg-card">
+    <article className="rounded-2xl border border-border bg-card shadow-sm">
       <header className="flex items-start gap-3 p-4 pb-3">
         <Link
           to="/talent/$id"
           params={{ id: post.author_id }}
           aria-label="View profile"
-          className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-sm font-semibold text-muted-foreground ring-1 ring-border"
+          className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-sm font-semibold text-muted-foreground"
         >
           {author?.avatar_url ? (
             <img src={author.avatar_url} alt="" className="size-full object-cover" />
@@ -116,8 +116,8 @@ export function PostCard({ post }: { post: FeedPost }) {
             {author?.headline ?? author?.primary_skill ?? "Afrixa community"}
           </p>
           <p className="text-[11px] text-muted-foreground">
-            {timeAgo(post.created_at)} / {POST_KIND_LABEL[post.kind] ?? "Update"}
-            {post.visibility === "connections" ? " / Connections" : ""}
+            {timeAgo(post.created_at)} · {POST_KIND_LABEL[post.kind] ?? "Update"}
+            {post.visibility === "connections" ? " · Connections" : ""}
           </p>
         </div>
         {mine ? (
@@ -133,8 +133,8 @@ export function PostCard({ post }: { post: FeedPost }) {
       </header>
 
       {post.kind === "position" ? (
-        <div className="surface-hero mx-4 mb-3 flex items-center gap-3 rounded-md border border-primary p-4 text-primary-foreground">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-sm border border-primary-foreground/25">
+        <div className="surface-hero mx-4 mb-3 flex items-center gap-3 rounded-xl p-4 text-primary-foreground">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15">
             <Briefcase size={22} weight="fill" />
           </span>
           <Link
@@ -143,8 +143,8 @@ export function PostCard({ post }: { post: FeedPost }) {
             className="flex items-center gap-3"
             aria-label={`View ${author?.full_name ?? "member"}'s profile`}
           >
-            <span className="block text-xs opacity-75">New position</span>
-            <span className="block text-sm font-semibold">Congratulate {author?.full_name?.split(" ")[0] ?? "them"}</span>
+            <span className="block text-xs uppercase tracking-wide opacity-80">New position</span>
+            <span className="block text-sm font-semibold">Congratulate {author?.full_name?.split(" ")[0] ?? "them"} 🎉</span>
           </Link>
         </div>
       ) : null}
@@ -162,7 +162,7 @@ export function PostCard({ post }: { post: FeedPost }) {
           href={post.link_url}
           target="_blank"
           rel="noreferrer noopener"
-          className="mx-4 mb-3 mt-3 flex items-center gap-2 rounded-md border border-border px-3 py-2 text-xs font-medium text-primary hover:bg-muted"
+          className="mx-4 mb-3 mt-3 flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-xs font-medium text-primary"
         >
           <ShareNetwork size={14} />
           <span className="truncate">{post.link_url}</span>
@@ -200,14 +200,14 @@ export function PostCard({ post }: { post: FeedPost }) {
         </button>
 
         {showReactions ? (
-          <div className="absolute -top-11 left-2 z-10 flex gap-1 rounded-md border border-border bg-card p-1.5">
+          <div className="absolute -top-11 left-2 z-10 flex gap-1 rounded-full border border-border bg-card p-1.5 shadow-lift">
             {REACTIONS.map((item) => (
               <button
                 key={item.value}
                 type="button"
                 aria-label={item.label}
                 onClick={() => react.mutate(item.value)}
-                className="text-lg leading-none"
+                className="text-lg leading-none transition-transform hover:scale-125"
               >
                 {item.emoji}
               </button>
@@ -245,7 +245,7 @@ export function PostCard({ post }: { post: FeedPost }) {
                 {replyTo && (replyTo.id === item.id || replyTo.parent_id === item.id) ? (
                   <div className="ml-10 space-y-1">
                     <p className="text-xs text-muted-foreground">
-                      Replying to {replyTo.author?.full_name ?? "comment"} /{" "}
+                      Replying to {replyTo.author?.full_name ?? "comment"} ·{" "}
                       <button
                         type="button"
                         className="font-semibold text-primary"
@@ -319,7 +319,7 @@ function CommentRow({ item, onReply }: { item: PostComment; onReply: () => void 
         to="/talent/$id"
         params={{ id: item.author_id }}
         aria-label={`View ${item.author?.full_name ?? "member"}'s profile`}
-        className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-[11px] font-semibold text-muted-foreground ring-1 ring-border"
+        className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-[11px] font-semibold text-muted-foreground"
       >
         {item.author?.avatar_url ? (
           <img src={item.author.avatar_url} alt="" className="size-full object-cover" />
@@ -328,13 +328,13 @@ function CommentRow({ item, onReply }: { item: PostComment; onReply: () => void 
         )}
       </Link>
       <div className="min-w-0 flex-1">
-        <div className="rounded-sm bg-muted px-3 py-2">
+        <div className="rounded-2xl bg-muted/60 px-3 py-2">
           <p className="text-xs font-semibold">
             <Link to="/talent/$id" params={{ id: item.author_id }} className="hover:underline">
               {item.author?.full_name ?? "Afrixa member"}
             </Link>
             <span className="ml-1 font-normal text-muted-foreground">
-              / {timeAgo(item.created_at)}
+              · {timeAgo(item.created_at)}
             </span>
           </p>
           <p className="text-sm">{item.body}</p>
