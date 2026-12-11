@@ -23,12 +23,12 @@ type TalentRow = {
 export const Route = createFileRoute("/_authenticated/talent")({
   head: () => ({
     meta: [
-      { title: "Find talent — Afrixa" },
+      { title: "Find talent - Afrixa" },
       {
         name: "description",
         content: "Browse verified African talent on Afrixa by skill, country and assessment level.",
       },
-      { property: "og:title", content: "Find talent — Afrixa" },
+      { property: "og:title", content: "Find talent - Afrixa" },
       { property: "og:description", content: "Discover vetted freelancers and specialists ready to hire on Afrixa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

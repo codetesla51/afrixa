@@ -13,9 +13,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/messages/")({
   head: () => ({
     meta: [
-      { title: "Messages — Afrixa" },
+      { title: "Messages - Afrixa" },
       { name: "description", content: "Chat in real time with your Afrixa connections, clients and talent." },
-      { property: "og:title", content: "Messages — Afrixa" },
+      { property: "og:title", content: "Messages - Afrixa" },
       { property: "og:description", content: "Real-time chats with messages, photos and files on Afrixa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

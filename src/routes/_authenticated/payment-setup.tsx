@@ -45,7 +45,7 @@ const bankSchema = z.object({
   account_number: z
     .string()
     .trim()
-    .regex(/^[0-9]{6,20}$/, "Account number must be 6–20 digits"),
+    .regex(/^[0-9]{6,20}$/, "Account number must be 6-20 digits"),
 });
 
 const momoSchema = z.object({
@@ -60,13 +60,13 @@ const momoSchema = z.object({
 export const Route = createFileRoute("/_authenticated/payment-setup")({
   head: () => ({
     meta: [
-      { title: "Payment setup — Afrixa" },
+      { title: "Payment setup - Afrixa" },
       {
         name: "description",
         content:
           "Add your bank or mobile money details and choose a payment method before funding a gig's escrow on Afrixa.",
       },
-      { property: "og:title", content: "Payment setup — Afrixa" },
+      { property: "og:title", content: "Payment setup - Afrixa" },
       {
         property: "og:description",
         content: "Set up bank details and a checkout method so escrow funding is one tap on Afrixa.",

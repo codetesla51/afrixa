@@ -39,12 +39,12 @@ type Transaction = {
 export const Route = createFileRoute("/_authenticated/wallet")({
   head: () => ({
     meta: [
-      { title: "Wallet and escrow — Afrixa" },
+      { title: "Wallet and escrow - Afrixa" },
       {
         name: "description",
         content: "Track Afrixa escrow balances, releases, payout methods and work-related transactions.",
       },
-      { property: "og:title", content: "Wallet and escrow — Afrixa" },
+      { property: "og:title", content: "Wallet and escrow - Afrixa" },
       {
         property: "og:description",
         content: "Your protected Afrixa payments, escrow milestones and payout readiness.",

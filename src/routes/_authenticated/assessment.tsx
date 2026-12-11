@@ -15,12 +15,12 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/assessment")({
   head: () => ({
     meta: [
-      { title: "Skills assessment — Afrixa" },
+      { title: "Skills assessment - Afrixa" },
       {
         name: "description",
         content: "Complete an Afrixa skills assessment and save a verified score to your talent profile.",
       },
-      { property: "og:title", content: "Skills assessment — Afrixa" },
+      { property: "og:title", content: "Skills assessment - Afrixa" },
       {
         property: "og:description",
         content: "Earn a skills badge for your Afrixa profile through a short assessment.",

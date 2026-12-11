@@ -21,12 +21,12 @@ import {
 export const Route = createFileRoute("/_authenticated/companies/$slug")({
   head: () => ({
     meta: [
-      { title: "Company page — Afrixa" },
+      { title: "Company page - Afrixa" },
       {
         name: "description",
         content: "See a company's story, industry, location and every open role they are hiring for on Afrixa.",
       },
-      { property: "og:title", content: "Company page — Afrixa" },
+      { property: "og:title", content: "Company page - Afrixa" },
       { property: "og:description", content: "Company profile and open roles on Afrixa." },
       { property: "og:type", content: "profile" },
       { name: "twitter:card", content: "summary_large_image" },

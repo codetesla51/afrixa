@@ -308,7 +308,7 @@ export function ProfileDossierEditor({
                     {row.location ? ` · ${row.location}` : ""}
                   </p>
                   <p className="mt-0.5 text-[11px] text-muted-foreground">
-                    {monthYear(row.start_date)} —{" "}
+                    {monthYear(row.start_date)} -{" "}
                     {row.is_current ? "Present" : monthYear(row.end_date)}
                   </p>
                   {row.summary ? (
@@ -428,7 +428,7 @@ export function ProfileDossierEditor({
                   </p>
                   {row.start_year || row.end_year ? (
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
-                      {row.start_year ?? "—"} — {row.end_year ?? "Present"}
+                      {row.start_year ?? "-"} - {row.end_year ?? "Present"}
                     </p>
                   ) : null}
                 </div>

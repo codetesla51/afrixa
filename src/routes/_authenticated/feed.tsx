@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/feed")({
   head: () => ({
     meta: [
-      { title: "Afrixa Network — post, connect and message" },
+      { title: "Afrixa Network - post, connect and message" },
       {
         name: "description",
         content:
@@ -142,7 +142,7 @@ function NetworkFeedPage() {
               <div className="rounded-2xl border border-dashed border-border p-8 text-center">
                 <p className="text-sm font-semibold">No posts yet</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Share your first update — it appears here for everyone on Afrixa.
+                  Share your first update - it appears here for everyone on Afrixa.
                 </p>
               </div>
             ) : (

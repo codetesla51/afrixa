@@ -27,12 +27,12 @@ import { Progress } from "@/components/ui/progress";
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
     meta: [
-      { title: "Profile — Afrixa" },
+      { title: "Profile - Afrixa" },
       {
         name: "description",
         content: "Review your Afrixa profile, portfolio, skills verification and account progress.",
       },
-      { property: "og:title", content: "Profile — Afrixa" },
+      { property: "og:title", content: "Profile - Afrixa" },
       {
         property: "og:description",
         content: "Afrixa profile, portfolio and verified work reputation in one place.",

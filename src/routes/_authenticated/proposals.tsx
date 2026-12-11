@@ -25,12 +25,12 @@ export const Route = createFileRoute("/_authenticated/proposals")({
   },
   head: () => ({
     meta: [
-      { title: "Proposals received — Afrixa" },
+      { title: "Proposals received - Afrixa" },
       {
         name: "description",
         content: "Review proposals from Afrixa talent, compare bids and hire with escrow protection.",
       },
-      { property: "og:title", content: "Proposals received — Afrixa" },
+      { property: "og:title", content: "Proposals received - Afrixa" },
       { property: "og:description", content: "Compare Afrixa bids and hire talent with funds held in escrow." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -69,7 +69,7 @@ function ProposalsPage() {
         return;
       }
       setFunding(null);
-      toast.success(`Hired — ${money(result.amount, result.currency)} held in escrow`);
+      toast.success(`Hired - ${money(result.amount, result.currency)} held in escrow`);
       await queryClient.invalidateQueries({ queryKey: ["client-proposals"] });
       await queryClient.invalidateQueries({ queryKey: ["wallet-balance"] });
       await queryClient.invalidateQueries({ queryKey: ["wallet-escrows"] });

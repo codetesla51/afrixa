@@ -15,9 +15,9 @@ import { useAuth } from "@/hooks/useAuth";
 export const Route = createFileRoute("/_authenticated/verify")({
   head: () => ({
     meta: [
-      { title: "Verify your identity — Afrixa" },
+      { title: "Verify your identity - Afrixa" },
       { name: "description", content: "Verify your Afrixa account with your NIN or a government-issued ID." },
-      { property: "og:title", content: "Verify your identity — Afrixa" },
+      { property: "og:title", content: "Verify your identity - Afrixa" },
       { property: "og:description", content: "Get a verified badge with NIN, passport, driver's licence or CAC." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -80,7 +80,7 @@ function VerifyPage() {
       });
     },
     onSuccess: () => {
-      toast.success("Submitted — we'll review your ID shortly.");
+      toast.success("Submitted - we'll review your ID shortly.");
       qc.invalidateQueries({ queryKey: ["verification"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -95,7 +95,7 @@ function VerifyPage() {
         {isLoading ? null : status === "approved" ? (
           <StatusCard icon={<SealCheck size={22} weight="fill" />} title="You're verified" text="Your verified badge shows on your profile and posts." />
         ) : status === "pending" ? (
-          <StatusCard icon={<Clock size={22} />} title="Under review" text={`Your ${ID_TYPES.find((t) => t.value === latest?.id_type)?.label ?? "ID"} ending ${latest?.id_number_last4} is being checked. This usually takes 1–2 business days.`} />
+          <StatusCard icon={<Clock size={22} />} title="Under review" text={`Your ${ID_TYPES.find((t) => t.value === latest?.id_type)?.label ?? "ID"} ending ${latest?.id_number_last4} is being checked. This usually takes 1-2 business days.`} />
         ) : (
           <>
             {status === "rejected" ? (

@@ -15,12 +15,12 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated/notifications")({
   head: () => ({
     meta: [
-      { title: "Notifications — Afrixa" },
+      { title: "Notifications - Afrixa" },
       {
         name: "description",
         content: "Proposal, message and escrow updates across your Afrixa work in one activity feed.",
       },
-      { property: "og:title", content: "Notifications — Afrixa" },
+      { property: "og:title", content: "Notifications - Afrixa" },
       { property: "og:description", content: "Stay on top of Afrixa hiring, messages and escrow events." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

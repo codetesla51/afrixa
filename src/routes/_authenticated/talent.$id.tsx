@@ -19,12 +19,12 @@ import { PostCard } from "@/components/afrixa/PostCard";
 export const Route = createFileRoute("/_authenticated/talent/$id")({
   head: () => ({
     meta: [
-      { title: "Member profile — Afrixa" },
+      { title: "Member profile - Afrixa" },
       {
         name: "description",
         content: "View an Afrixa member's profile, skills, portfolio work and recent activity.",
       },
-      { property: "og:title", content: "Member profile — Afrixa" },
+      { property: "og:title", content: "Member profile - Afrixa" },
       { property: "og:description", content: "Explore an Afrixa member's profile, portfolio and activity." },
       { property: "og:type", content: "profile" },
       { name: "twitter:card", content: "summary_large_image" },

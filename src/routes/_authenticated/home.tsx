@@ -32,7 +32,7 @@ import { fetchFeed } from "@/lib/social.data";
 export const Route = createFileRoute("/_authenticated/home")({
   head: () => ({
     meta: [
-      { title: "Your Afrixa feed — matched opportunities" },
+      { title: "Your Afrixa feed - matched opportunities" },
       {
         name: "description",
         content: "See jobs, gigs and freelance projects matched to your skills.",
@@ -342,7 +342,7 @@ function HomePage() {
                   posts.map((post) => <PostCard key={post.id} post={post} />)
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    No posts yet — share an update or connect with people to fill your feed.
+                    No posts yet - share an update or connect with people to fill your feed.
                   </p>
                 )}
               </div>

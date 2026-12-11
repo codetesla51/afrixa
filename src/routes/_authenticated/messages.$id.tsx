@@ -155,9 +155,9 @@ function Bubble({
 export const Route = createFileRoute("/_authenticated/messages/$id")({
   head: () => ({
     meta: [
-      { title: "Chat — Afrixa" },
+      { title: "Chat - Afrixa" },
       { name: "description", content: "Real-time Afrixa chat with messages, photos and file sharing." },
-      { property: "og:title", content: "Chat — Afrixa" },
+      { property: "og:title", content: "Chat - Afrixa" },
       { property: "og:description", content: "Send messages, media and files instantly on Afrixa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -380,7 +380,7 @@ function ThreadPage() {
             })
           ) : (
             <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-              No messages yet — say hello 👋
+              No messages yet - say hello 👋
             </p>
           )}
           {typing && <p className="text-xs italic text-muted-foreground">{other?.name ?? "They"} is typing…</p>}

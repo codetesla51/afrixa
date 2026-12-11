@@ -24,13 +24,13 @@ import { uploadUserFile } from "@/lib/uploads";
 export const Route = createFileRoute("/_authenticated/jobs/$id")({
   head: () => ({
     meta: [
-      { title: "Opportunity details — Afrixa" },
+      { title: "Opportunity details - Afrixa" },
       {
         name: "description",
         content:
           "Review the brief, budget and escrow status, then send a proposal directly to the client on Afrixa.",
       },
-      { property: "og:title", content: "Opportunity details — Afrixa" },
+      { property: "og:title", content: "Opportunity details - Afrixa" },
       {
         property: "og:description",
         content: "Full brief, budget and escrow status with one-tap proposals.",
@@ -250,7 +250,7 @@ function JobDetailPage() {
             <p className="text-sm font-semibold">Your posting</p>
             <p className="text-xs text-muted-foreground">
               {proposalCount
-                ? `${proposalCount} ${proposalCount === 1 ? "proposal" : "proposals"} received. Accept one to fund escrow — the talent starts work and you release payment on approval.`
+                ? `${proposalCount} ${proposalCount === 1 ? "proposal" : "proposals"} received. Accept one to fund escrow - the talent starts work and you release payment on approval.`
                 : "No proposals yet. Talent applications appear here and in your proposals inbox."}
             </p>
             <Link

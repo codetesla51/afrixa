@@ -15,12 +15,12 @@ import { createCompany, fetchCompanies, fetchMyCompany, type CompanyInput } from
 export const Route = createFileRoute("/_authenticated/companies")({
   head: () => ({
     meta: [
-      { title: "Company directory — Afrixa" },
+      { title: "Company directory - Afrixa" },
       {
         name: "description",
         content: "Browse companies hiring on Afrixa by industry and location, and open their pages to see live roles.",
       },
-      { property: "og:title", content: "Company directory — Afrixa" },
+      { property: "og:title", content: "Company directory - Afrixa" },
       { property: "og:description", content: "Discover African companies hiring talent on Afrixa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -7,13 +7,13 @@ import { OPPORTUNITY_STATS } from "@/lib/afrixa";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Afrixa — Africa's Talent, Global Opportunities" },
+      { title: "Afrixa - Africa's Talent, Global Opportunities" },
       {
         name: "description",
         content:
           "Join Afrixa to find verified, escrow-funded jobs, gigs and freelance work across 54+ African countries and internationally.",
       },
-      { property: "og:title", content: "Afrixa — Africa's Talent, Global Opportunities" },
+      { property: "og:title", content: "Afrixa - Africa's Talent, Global Opportunities" },
       {
         property: "og:description",
         content: "Build your career, get paid securely and grow without borders with Afrixa.",

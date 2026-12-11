@@ -25,12 +25,12 @@ import {
 export const Route = createFileRoute("/_authenticated/gigs")({
   head: () => ({
     meta: [
-      { title: "Post a gig — Afrixa" },
+      { title: "Post a gig - Afrixa" },
       {
         name: "description",
         content: "Create a paid gig on Afrixa with clear scope, delivery timing and escrow-ready pricing.",
       },
-      { property: "og:title", content: "Post a gig — Afrixa" },
+      { property: "og:title", content: "Post a gig - Afrixa" },
       {
         property: "og:description",
         content: "Publish a gig and connect with verified African talent through secure escrow.",
@@ -76,7 +76,7 @@ function TalentGigsFeed() {
             <Toolbox size={32} className="mx-auto text-secondary" />
             <h2 className="mt-3 text-base font-semibold">No gigs yet</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Check back soon — new client gigs land here as they're published.
+              Check back soon - new client gigs land here as they're published.
             </p>
           </section>
         )}
@@ -181,7 +181,7 @@ function PostGigForm({
                     {item}
                   </SelectItem>
                 ))}
-                <SelectItem value="other">Other — type your skill</SelectItem>
+                <SelectItem value="other">Other - type your skill</SelectItem>
               </SelectContent>
             </Select>
             {skill === "other" ? (

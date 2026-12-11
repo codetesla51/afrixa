@@ -17,7 +17,7 @@ import { AiPeopleMatch } from "@/components/afrixa/AiPeopleMatch";
 export const Route = createFileRoute("/_authenticated/network")({
   head: () => ({
     meta: [
-      { title: "Your Afrixa network — connections and requests" },
+      { title: "Your Afrixa network - connections and requests" },
       {
         name: "description",
         content:
@@ -131,7 +131,7 @@ function RecommendedGigs({ userId }: { userId: string }) {
       </div>
       {ranked.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-          No close matches right now — check back soon.
+          No close matches right now - check back soon.
         </p>
       ) : (
         ranked.map((item) => (
