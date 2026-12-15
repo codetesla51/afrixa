@@ -46,8 +46,8 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const { mode } = Route.useSearch();
   const navigate = useNavigate();
-  const { user, loading, refreshProfile } = useAuth();
-  const [isSignUp, setIsSignUp] = useState(mode !== "signin");
+  const { user, loading, profile, refreshProfile } = useAuth();
+  const [isSignUp, setIsSignUp] = useState(mode === "signup");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [country, setCountry] = useState("");
@@ -56,14 +56,17 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [accountType, setAccountType] = useState<"individual" | "organization">("individual");
   const [orgName, setOrgName] = useState("");
+  const [errorText, setErrorText] = useState("");
 
   useEffect(() => {
-    if (!loading && user) navigate({ to: "/home" });
-  }, [loading, user, navigate]);
+    if (loading || !user || !profile) return;
+    navigate({ to: profile.onboarding_complete ? "/home" : "/onboarding" });
+  }, [loading, user, profile, navigate]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
+    setErrorText("");
     try {
       if (isSignUp) {
         if (!agreed) {
@@ -72,7 +75,7 @@ function AuthPage() {
         }
         await signUp({
           data: {
-            email,
+            email: email.trim(),
             password,
             fullName,
             role: accountType === "organization" ? "client" : "talent",
@@ -81,14 +84,17 @@ function AuthPage() {
         });
         toast.success("Account created. Let's set up your profile.");
         await refreshProfile();
-        await navigate({ to: "/onboarding" });
+        // Full navigation so the new session cookie is applied before the guard runs.
+        window.location.assign("/onboarding");
         return;
       }
-      await signIn({ data: { email, password } });
+      await signIn({ data: { email: email.trim(), password } });
       await refreshProfile();
-      await navigate({ to: "/home" });
+      window.location.assign("/home");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Something went wrong");
+      const message = error instanceof Error ? error.message : "Something went wrong";
+      setErrorText(message);
+      toast.error(message);
     } finally {
       setBusy(false);
     }
@@ -232,11 +238,15 @@ function AuthPage() {
           </label>
         ) : null}
 
+        {errorText ? (
+          <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs font-medium text-destructive">
+            {errorText}
+          </p>
+        ) : null}
+
         <Button type="submit" disabled={busy} className="h-12 w-full text-sm font-semibold">
           {busy ? "Please wait…" : isSignUp ? "Create Account" : "Sign In"}
         </Button>
-
-
 
         <p className="pt-2 text-center text-xs text-muted-foreground">
           {isSignUp ? "Already have an account?" : "New to Afrixa?"}{" "}
